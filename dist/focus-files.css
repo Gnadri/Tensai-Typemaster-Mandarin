@@ -1,0 +1,116 @@
+.focus-files, .focus-file-grid {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.focus-files {
+  min-width: 0;
+  color: #edf3fc;
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.focus-file {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #283a53;
+  border-radius: 10px;
+  background: #0e1829;
+}
+.focus-file[data-loaded="true"] { background: #12233d; border-color: #4978b8; }
+.focus-file[data-dragging="true"] { opacity: .58; }
+.focus-file[data-drop="before"] { box-shadow: 0 -3px #78b7ff; }
+.focus-file[data-drop="after"] { box-shadow: 0 3px #78b7ff; }
+.focus-file-header, .focus-file-order, .focus-file-title, .focus-file-actions, .focus-file-editor {
+  display: flex;
+  align-items: center;
+}
+.focus-file-header { flex-wrap: wrap; gap: 10px 12px; }
+.focus-file-title, .focus-file-actions, .focus-file-editor { flex-wrap: wrap; gap: 6px; }
+.focus-file-info { flex: 1 1 190px; min-width: 0; }
+.focus-file-date, .focus-file-empty { font-size: 12px; color: #a1b2c8; }
+.focus-file button {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #dbe5f3;
+  background: #1c2a3f;
+  border: 1px solid #3b4b62;
+  border-radius: 7px;
+  padding: 8px 12px;
+  min-height: 36px;
+}
+.focus-file button:hover:enabled { background-color: #293b54; }
+.focus-file button:focus-visible, .focus-file input:focus-visible {
+  outline: 2px solid #93c5fd !important;
+  outline-offset: 2px;
+}
+.focus-file button:disabled { opacity: .35; cursor: default; }
+.focus-file button.focus-file-primary { color: white; background: #244eb5; border-color: #4d7ee2; }
+.focus-file button.focus-file-primary:hover { background: #305fc9; }
+.focus-file button.focus-file-delete { color: #fca5a5; background: transparent; border-color: transparent; }
+.focus-file-order { gap: 2px; color: #9bacc4; user-select: none; }
+.focus-file-grip { padding: 5px; font-size: 23px; line-height: 1; }
+.focus-file-grip[draggable="true"] { cursor: grab; }
+.focus-file-grip[draggable="true"]:active { cursor: grabbing; }
+.focus-file-arrows { display: grid; }
+.focus-file-arrows button {
+  min-height: 24px;
+  width: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #adbed3;
+}
+.focus-file button.focus-file-name {
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: #edf3fc;
+  font-size: 15px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.focus-file-name span { margin-left: 7px; color: #a1b2c8; }
+.focus-file-loaded {
+  padding: 3px 8px;
+  border-radius: 5px;
+  color: #93c5fd;
+  background: #1c3b65;
+  font-size: 10px;
+  font-weight: 700;
+}
+.focus-file-editor { flex: 1; min-width: 0; }
+.focus-file-editor input {
+  flex: 1 1 140px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #4978b8;
+  border-radius: 6px;
+  font: inherit;
+  color: #f8fafc;
+  background: #0c1526;
+}
+.focus-file-error { color: #fca5a5; font-size: 13px; }
+.focus-file-grid, .focus-file-empty { border-top: 1px solid #283a53; margin: 12px 0 0; padding-top: 12px; }
+.focus-file-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 4.6rem), 1fr)); }
+.focus-file-grid li {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  padding: 5px;
+  border: 1px solid #30445e;
+  border-radius: 6px;
+  background: #16263b;
+  font-size: 20px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 639px) {
+  .focus-file { padding: 10px; }
+  .focus-file-actions { flex-basis: 100%; }
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Tensai Typemaster Light</title>
+  <desc id="desc">A cyan keyboard key with a stylized Japanese character for heaven and a bright typing cursor, on a navy background.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#123450"/>
+      <stop offset="1" stop-color="#020817"/>
+    </linearGradient>
+    <linearGradient id="key" x2="0" y2="1">
+      <stop stop-color="#132d46"/>
+      <stop offset="1" stop-color="#0b162b"/>
+    </linearGradient>
+    <linearGradient id="ink" x2="1" y2="1">
+      <stop stop-color="#a5f3fc"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="76" y="92" width="360" height="348" rx="70" fill="#020817"/>
+  <rect x="76" y="72" width="360" height="348" rx="70" fill="url(#key)" stroke="#22d3ee" stroke-width="12"/>
+  <path d="M188 149h136M153 209h206M256 155v56c0 59-30 97-86 124m86-108c15 49 44 84 86 108" fill="none" stroke="url(#ink)" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M194 380h80" fill="none" stroke="#385772" stroke-width="12" stroke-linecap="round"/>
+  <path d="M301 371v18" fill="none" stroke="#22d3ee" stroke-width="12" stroke-linecap="round"/>
+</svg>

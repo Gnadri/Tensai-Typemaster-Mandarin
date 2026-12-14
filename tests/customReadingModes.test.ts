@@ -1,4 +1,4 @@
-import { CUSTOM_CONCEPTS, CUSTOM_C5_TEMPORAL_QUIZ, CUSTOM_KANJI_DETAILS } from '../mobile/src/data/custom_kanji';
+import { CUSTOM_CONCEPTS, CUSTOM_C5_TEMPORAL_QUIZ, getCustomItemDetails } from '../mobile/src/data/custom_kanji';
 import { getCustomHiraganaMeanings, getCustomReadingModeAvailability } from '../mobile/src/utils/customReadingModes';
 
 test.each(CUSTOM_CONCEPTS)('$tabLabel supports default readings, English Translate, and Japanese Input for every entry', concept => {
@@ -7,7 +7,7 @@ test.each(CUSTOM_CONCEPTS)('$tabLabel supports default readings, English Transla
     expect(availability[mode]).toEqual({ supported: true, reason: '' });
   }
   for (const item of concept.dataset) {
-    expect(CUSTOM_KANJI_DETAILS[item.kana].meanings.every(meaning => meaning.trim().length > 0)).toBe(true);
+    expect(getCustomItemDetails(item).meanings.every(meaning => meaning.trim().length > 0)).toBe(true);
   }
 });
 
@@ -40,7 +40,7 @@ test('an empty set has no enabled reading modes', () => {
 test.each(CUSTOM_CONCEPTS.flatMap(concept => concept.dataset).filter(item => /^[\u3041-\u3096]+$/u.test(item.kana)))('$kana requires English meanings in every non-Japanese input mode', item => {
   for (const mode of ['on_kun', 'joyo_full', 'onyomi_only', 'kunyomi_only', 'en_on_kun']) {
     const meanings = getCustomHiraganaMeanings(item, mode);
-    expect(meanings).toEqual(CUSTOM_KANJI_DETAILS[item.kana].meanings);
+    expect(meanings).toEqual(getCustomItemDetails(item).meanings);
     expect(meanings?.some(meaning => item.answers.includes(meaning))).toBe(false);
   }
   expect(getCustomHiraganaMeanings(item, 'jp_on_kun_kanji')).toBeNull();

@@ -1,0 +1,157 @@
+﻿IRONASHI MACHI   /   色なし街
+Vocabulary by level
+
+115 words in total, including 109 level targets and 6 actions.
+Powers are listed where you can first unlock them.
+
+========================================================================
+LEVEL 01   /   Bedroom   寝室
+========================================================================
+
+Prologue (3)
+    Japanese           Kana               Romaji         English
+01  起きる             おきる             okiru          wake up
+02  見る               みる               miru           see
+03  動く               うごく             ugoku          move
+
+Level words (31)
+    Japanese           Kana               Romaji         English
+01  猫                 ねこ               neko           cat
+02  寝台               しんだい           shindai        bed
+03  灯り               あかり             akari          light
+04  引き出し           ひきだし           hikidashi      drawer
+05  熊                 くま               kuma           bear
+06  机                 つくえ             tsukue         desk
+07  椅子               いす               isu            chair
+08  時計               とけい             tokei          clock
+09  鉛筆               えんぴつ           enpitsu        pencil
+10  地球儀             ちきゅうぎ         chikyuugi      globe
+11  窓                 まど               mado           window
+12  花                 はな               hana           flower
+13  絵                 え                 e              picture
+14  玉                 たま               tama           ball
+15  太鼓               たいこ             taiko          drum
+16  積み木             つみき             tsumiki        blocks
+17  棚                 たな               tana           shelf
+18  本                 ほん               hon            book
+19  ロボット           ロボット           robotto        robot
+20  宇宙船             うちゅうせん       uchuusen       spaceship
+21  汽車               きしゃ             kisha          steam train
+22  箱                 はこ               hako           box
+23  扉                 とびら             tobira         door
+24  星                 ほし               hoshi          star
+25  人形               にんぎょう         ningyou        doll
+26  床                 ゆか               yuka           floor
+27  敷物               しきもの           shikimono      rug
+28  壁                 かべ               kabe           wall
+29  屋根               やね               yane           roof
+30  絵画               かいが             kaiga          painting
+31  電車               でんしゃ           densha         electric train
+
+Powers (2)
+    Japanese           Kana               Romaji         English
+01  跳ぶ               とぶ               tobu           jump
+02  走る               はしる             hashiru        run
+
+========================================================================
+LEVEL 02   /   Kitchen   台所
+========================================================================
+
+Level words (25)
+    Japanese           Kana               Romaji         English
+01  ダイニングチェア   ダイニングチェア   daininguchea   dining chair
+02  食卓               しょくたく         shokutaku      dining table
+03  ご飯               ごはん             gohan          rice
+04  お箸               おはし             ohashi         chopsticks
+05  味噌汁             みそしる           misoshiru      miso soup
+06  焼き魚             やきざかな         yakizakana     grilled fish
+07  牛乳               ぎゅうにゅう       gyuunyuu       milk
+08  苺                 いちご             ichigo         strawberry
+09  冷蔵庫             れいぞうこ         reizouko       refrigerator
+10  コンロ             コンロ             konro          stove
+11  鍋                 なべ               nabe           pot
+12  フライパン         フライパン         furaipan       frying pan
+13  調理台             ちょうりだい       chouridai      kitchen counter
+14  流し台             ながしだい         nagashidai     sink
+15  石鹸               せっけん           sekken         soap
+16  炊飯器             すいはんき         suihanki       rice cooker
+17  踏み台             ふみだい           fumidai        step stool
+18  キッチンワゴン     キッチンワゴン     kicchinwagon   kitchen cart
+19  食パン             しょくぱん         shokupan       bread
+20  トースター         トースター         toosutaa       toaster
+21  薬缶               やかん             yakan          kettle
+22  籠                 かご               kago           basket
+23  小麦粉             こむぎこ           komugiko       flour
+24  クッキージャー     クッキージャー     kukkiijaa      cookie jar
+25  蜂蜜               はちみつ           hachimitsu     honey
+
+========================================================================
+LEVEL 03   /   Living Room   居間
+========================================================================
+
+Level words (25)
+    Japanese           Kana               Romaji         English
+01  ソファ             ソファ             sofa           sofa
+02  クッション         クッション         kusshon        cushion
+03  肘掛け椅子         ひじかけいす       hijikakeisu    armchair
+04  フロアランプ       フロアランプ       furoaranpu     floor lamp
+05  電話               でんわ             denwa          telephone
+06  サイドテーブル     サイドテーブル     saidoteeburu   side table
+07  暖炉               だんろ             danro          fireplace
+08  置き時計           おきどけい         okidokei       mantel clock
+09  花瓶               かびん             kabin          vase
+10  レコード           レコード           rekoodo        vinyl record
+11  ラジオ             ラジオ             rajio          radio
+12  テレビ             テレビ             terebi         television
+13  畳                 たたみ             tatami         tatami
+14  障子               しょうじ           shouji         shoji
+15  掛け軸             かけじく           kakejiku       hanging scroll
+16  盆栽               ぼんさい           bonsai         bonsai
+17  炬燵               こたつ             kotatsu        kotatsu
+18  急須               きゅうす           kyuusu         teapot
+19  湯飲み             ゆのみ             yunomi         teacup
+20  蜜柑               みかん             mikan          mandarin
+21  座布団             ざぶとん           zabuton        floor cushion
+22  扇子               せんす             sensu          folding fan
+23  提灯               ちょうちん         chouchin       paper lantern
+24  達磨               だるま             daruma         daruma
+25  写真               しゃしん           shashin        photograph
+
+========================================================================
+LEVEL 04   /   Tree   木
+========================================================================
+
+Level words (28)
+    Japanese           Kana               Romaji         English
+01  枝                 えだ               eda            branch
+02  幹                 みき               miki           trunk
+03  天道虫             てんとうむし       tentoumushi    ladybug
+04  団栗               どんぐり           donguri        acorn
+05  青虫               あおむし           aomushi        caterpillar
+06  葉                 は                 ha             leaf
+07  栗鼠               りす               risu           squirrel
+08  桜                 さくら             sakura         cherry blossom
+09  蜜蜂               みつばち           mitsubachi     honeybee
+10  蝶                 ちょう             chou           butterfly
+11  茸                 きのこ             kinoko         mushroom
+12  啄木鳥             きつつき           kitsutsuki     woodpecker
+13  巣                 す                 su             nest
+14  卵                 たまご             tamago         egg
+15  雀                 すずめ             suzume         sparrow
+16  蜘蛛の巣           くものす           kumonosu       spider web
+17  蜘蛛               くも               kumo           spider
+18  兜虫               かぶとむし         kabutomushi    rhinoceros beetle
+19  林檎               りんご             ringo          apple
+20  蝉                 せみ               semi           cicada
+21  蜂の巣             はちのす           hachinosu      beehive
+22  山椒魚             さんしょううお     sanshouuo      salamander
+23  蟷螂               かまきり           kamakiri       praying mantis
+24  蜻蛉               とんぼ             tonbo          dragonfly
+25  巣箱               すばこ             subako         birdhouse
+26  蛙                 かえる             kaeru          frog
+27  烏                 からす             karasu         crow
+28  梟                 ふくろう           fukurou        owl
+
+Power (1)
+    Japanese           Kana               Romaji         English
+01  飛ぶ               とぶ               tobu           fly

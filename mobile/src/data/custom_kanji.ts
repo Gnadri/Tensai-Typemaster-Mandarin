@@ -1,5 +1,8 @@
+import wordsByLevel from '../../../assets/Words by Level.txt';
+
 type CustomVocabulary = {
   kana: string;
+  kanaReading?: string;
   meanings: string[];
   onyomi?: string[];
   kunyomi?: string[];
@@ -182,72 +185,61 @@ const MODIFIERS_VOCABULARY: CustomVocabulary[] = [
   { kana: 'つまり', meanings: ['in other words', 'that is'], readings: ['tsumari'] },
 ];
 
-const CUSTOM_VOCABULARY = [...SHAPES_KANJI, ...SMALLTALK_KANJI, ...TEMPORAL_VOCABULARY, ...TIME_VOCABULARY, ...MODIFIERS_VOCABULARY];
+const buildConcept = (value: string, tabLabel: string, entries: CustomVocabulary[]) => {
+  const dataset = entries.map((entry, index) => ({
+    id: `${value}_${String(index + 1).padStart(3, '0')}`,
+    kana: entry.kana,
+    answers: entry.readings || [...(entry.onyomi || []), ...(entry.kunyomi || [])],
+    onyomi: entry.onyomi || [],
+    kunyomi: entry.kunyomi || [],
+  }));
+  // A prompt can have different readings and meanings in different concepts.
+  const details = Object.fromEntries(entries.map((entry, index) => [entry.kana, {
+    readings: dataset[index].answers,
+    phraseReadings: entry.readings,
+    kanaReading: entry.kanaReading,
+    meanings: entry.meanings,
+    note: entry.note,
+  }]));
+  return { value, label: `Custom ${tabLabel}`, tabLabel, family: 'custom', level: 'C5', dataset, details };
+};
 
-export const getCustomPhraseReadings = (prompt: string): string[] | undefined =>
-  CUSTOM_VOCABULARY.find(entry => entry.kana === prompt && entry.readings)?.readings;
+// Every numbered row belongs to its scene, including the prologue and powers.
+export const C5_WORD_LEVELS = wordsByLevel.split(/^LEVEL /m).slice(1).map(section => {
+  const [header, ...lines] = section.split(/\r?\n/);
+  const [number, scene] = header.trim().split(/\s+\/\s+|\s{2,}/);
+  const level = Number(number);
+  const entries = lines.filter(line => /^\d+\s/.test(line)).map(line => {
+    const [, kana, kanaReading, romaji, ...english] = line.trim().split(/\s+/);
+    return { kana, kanaReading, readings: [romaji], meanings: [english.join(' ')] };
+  });
+  return buildConcept(`custom_c5_l${level}`, `C5-L${level} ${scene}`, entries);
+});
 
-const buildCustomQuiz = (entries: CustomVocabulary[], mode: string) => entries.map((entry, index) => ({
-  id: `${mode}_${`${index + 1}`.padStart(3, '0')}`,
-  kana: entry.kana,
-  answers: entry.readings || [...(entry.onyomi || []), ...(entry.kunyomi || [])],
-  onyomi: entry.onyomi || [],
-  kunyomi: entry.kunyomi || [],
-}));
 export const CUSTOM_C5_SHAPES_MODE = 'custom_c5_1_shapes';
 export const CUSTOM_C5_SMALLTALK_MODE = 'custom_c5_2_smalltalk';
 export const CUSTOM_C5_TEMPORAL_MODE = 'custom_c5_3_temporal';
 export const CUSTOM_C5_TIME_MODE = 'custom_c5_4_time';
 export const CUSTOM_C5_MODIFIERS_MODE = 'custom_c5_5_modifiers';
-export const CUSTOM_C5_SHAPES_QUIZ = buildCustomQuiz(SHAPES_KANJI, CUSTOM_C5_SHAPES_MODE);
-export const CUSTOM_C5_SMALLTALK_QUIZ = buildCustomQuiz(SMALLTALK_KANJI, CUSTOM_C5_SMALLTALK_MODE);
-export const CUSTOM_C5_TEMPORAL_QUIZ = buildCustomQuiz(TEMPORAL_VOCABULARY, CUSTOM_C5_TEMPORAL_MODE);
-export const CUSTOM_C5_TIME_QUIZ = buildCustomQuiz(TIME_VOCABULARY, CUSTOM_C5_TIME_MODE);
-export const CUSTOM_C5_MODIFIERS_QUIZ = buildCustomQuiz(MODIFIERS_VOCABULARY, CUSTOM_C5_MODIFIERS_MODE);
-export const CUSTOM_KANJI_DETAILS: Record<string, { readings: string[]; meanings: string[]; note?: string }> = Object.fromEntries(
-  CUSTOM_VOCABULARY.map(entry => [entry.kana, {
-    readings: entry.readings || [...(entry.onyomi || []), ...(entry.kunyomi || [])],
-    meanings: entry.meanings,
-    note: entry.note,
-  }]),
-);
+export const CUSTOM_CONCEPTS = [
+  buildConcept(CUSTOM_C5_SHAPES_MODE, 'C5-1 Shapes', SHAPES_KANJI),
+  buildConcept(CUSTOM_C5_SMALLTALK_MODE, 'C5-2 Smalltalk', SMALLTALK_KANJI),
+  buildConcept(CUSTOM_C5_TEMPORAL_MODE, 'C5-3 Temporal', TEMPORAL_VOCABULARY),
+  buildConcept(CUSTOM_C5_TIME_MODE, 'C5-4 Time', TIME_VOCABULARY),
+  buildConcept(CUSTOM_C5_MODIFIERS_MODE, 'C5-5 Modifiers', MODIFIERS_VOCABULARY),
+  ...C5_WORD_LEVELS,
+];
 
-export const CUSTOM_CONCEPTS = [{
-  value: CUSTOM_C5_SHAPES_MODE,
-  label: 'Custom C5-1 Shapes',
-  tabLabel: 'C5-1 Shapes',
-  family: 'custom',
-  level: 'C5',
-  dataset: CUSTOM_C5_SHAPES_QUIZ,
-}, {
-  value: CUSTOM_C5_SMALLTALK_MODE,
-  label: 'Custom C5-2 Smalltalk',
-  tabLabel: 'C5-2 Smalltalk',
-  family: 'custom',
-  level: 'C5',
-  dataset: CUSTOM_C5_SMALLTALK_QUIZ,
-}, {
-  value: CUSTOM_C5_TEMPORAL_MODE,
-  label: 'Custom C5-3 Temporal',
-  tabLabel: 'C5-3 Temporal',
-  family: 'custom',
-  level: 'C5',
-  dataset: CUSTOM_C5_TEMPORAL_QUIZ,
-}, {
-  value: CUSTOM_C5_TIME_MODE,
-  label: 'Custom C5-4 Time',
-  tabLabel: 'C5-4 Time',
-  family: 'custom',
-  level: 'C5',
-  dataset: CUSTOM_C5_TIME_QUIZ,
-}, {
-  value: CUSTOM_C5_MODIFIERS_MODE,
-  label: 'Custom C5-5 Modifiers',
-  tabLabel: 'C5-5 Modifiers',
-  family: 'custom',
-  level: 'C5',
-  dataset: CUSTOM_C5_MODIFIERS_QUIZ,
-}];
+export const getCustomDetailsForMode = (mode: string) =>
+  CUSTOM_CONCEPTS.find(concept => concept.value === mode)?.details;
+
+export const getCustomItemDetails = (item: { kana: string; id?: string; __focusOriginalId?: string; __focusSourceMode?: string }) => {
+  const mode = item.__focusSourceMode || getCustomSourceModeFromItemId(item.__focusOriginalId || item.id || '');
+  return mode ? getCustomDetailsForMode(mode)?.[item.kana] : undefined;
+};
+
+export const [CUSTOM_C5_SHAPES_QUIZ, CUSTOM_C5_SMALLTALK_QUIZ, CUSTOM_C5_TEMPORAL_QUIZ, CUSTOM_C5_TIME_QUIZ, CUSTOM_C5_MODIFIERS_QUIZ] =
+  CUSTOM_CONCEPTS.map(concept => concept.dataset);
 
 export const CUSTOM_LEVELS = ['C5', 'C4', 'C3', 'C2', 'C1'].map(label => ({
   label,

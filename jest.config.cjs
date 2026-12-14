@@ -8,7 +8,7 @@ module.exports = {
     '^react-native$': path.join(modules, 'react-native-web'),
     '^react-native-svg$': '<rootDir>/mobile/src/web/svg.tsx',
   },
-  transform: { '^.+\\.[jt]sx?$': [resolveTool('babel-jest'), {
+  transform: { '^.+\\.txt$': '<rootDir>/scripts/text-transform.cjs', '^.+\\.[jt]sx?$': [resolveTool('babel-jest'), {
     configFile: false, babelrc: false,
     presets: ['@babel/preset-env', '@babel/preset-react', '@babel/preset-typescript'].map(resolveTool),
   }] },

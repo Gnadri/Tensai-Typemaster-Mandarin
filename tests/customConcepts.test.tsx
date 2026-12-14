@@ -1,7 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { CustomLevelTabs } from '../mobile/src/components/CustomLevelTabs';
-import { CUSTOM_CONCEPTS, CUSTOM_C5_SHAPES_MODE, CUSTOM_C5_SMALLTALK_MODE, CUSTOM_C5_TEMPORAL_MODE, CUSTOM_C5_TEMPORAL_QUIZ, CUSTOM_C5_TIME_MODE, CUSTOM_C5_TIME_QUIZ, CUSTOM_C5_MODIFIERS_MODE, CUSTOM_C5_MODIFIERS_QUIZ, CUSTOM_KANJI_DETAILS, CUSTOM_LEVELS, getCustomPhraseReadings, getCustomSourceModeFromItemId } from '../mobile/src/data/custom_kanji';
+import { C5_WORD_LEVELS, CUSTOM_CONCEPTS, CUSTOM_C5_SHAPES_MODE, CUSTOM_C5_SMALLTALK_MODE, CUSTOM_C5_TEMPORAL_MODE, CUSTOM_C5_TEMPORAL_QUIZ, CUSTOM_C5_TIME_MODE, CUSTOM_C5_TIME_QUIZ, CUSTOM_C5_MODIFIERS_MODE, CUSTOM_C5_MODIFIERS_QUIZ, CUSTOM_LEVELS, getCustomDetailsForMode, getCustomItemDetails, getCustomSourceModeFromItemId } from '../mobile/src/data/custom_kanji';
 import { formatFocusClipboard, parseFocusClipboard } from '../mobile/src/utils/focusClipboard';
 import { JOYO_KANJI_READING_LOOKUP } from '../mobile/src/data/joyo_kanji_readings';
 
@@ -27,21 +27,48 @@ const mount = async (openLevel: string | null = 'C5', disabled = false, quizMode
 
 afterEach(async () => { if (tree) await act(async () => tree.unmount()); });
 
-test('C5 offers Shapes, Smalltalk, Temporal, Time, and Modifiers', () => {
+test('C5 offers the original concepts followed by the four scenes in document order', () => {
   expect(CUSTOM_LEVELS.map(level => level.label)).toEqual(['C5', 'C4', 'C3', 'C2', 'C1']);
-  expect(CUSTOM_LEVELS[0].concepts.map(concept => concept.tabLabel)).toEqual(['C5-1 Shapes', 'C5-2 Smalltalk', 'C5-3 Temporal', 'C5-4 Time', 'C5-5 Modifiers']);
-  expect(CUSTOM_CONCEPTS).toHaveLength(5);
+  expect(CUSTOM_LEVELS[0].concepts.map(concept => concept.tabLabel)).toEqual([
+    'C5-1 Shapes', 'C5-2 Smalltalk', 'C5-3 Temporal', 'C5-4 Time', 'C5-5 Modifiers',
+    'C5-L1 Bedroom', 'C5-L2 Kitchen', 'C5-L3 Living Room', 'C5-L4 Tree',
+  ]);
+  expect(CUSTOM_CONCEPTS.map(concept => concept.dataset.length)).toEqual([30, 30, 30, 30, 30, 36, 25, 25, 29]);
 });
 
-test.each(CUSTOM_CONCEPTS)('$tabLabel contains exactly 30 distinct, answerable entries', concept => {
+test('C5 word levels include all actions, kana readings and multi-word translations', () => {
+  const [bedroom, kitchen, livingRoom, tree] = C5_WORD_LEVELS;
+  expect(bedroom.dataset.slice(0, 3).map(item => item.kana)).toEqual(['起きる', '見る', '動く']);
+  expect(bedroom.dataset.slice(-2).map(item => item.kana)).toEqual(['跳ぶ', '走る']);
+  expect(kitchen.details['食卓']).toMatchObject({ kanaReading: 'しょくたく', readings: ['shokutaku'], meanings: ['dining table'] });
+  expect(livingRoom.details['フロアランプ'].meanings).toEqual(['floor lamp']);
+  expect(tree.dataset[28]).toMatchObject({ kana: '飛ぶ', answers: ['tobu'] });
+  for (const concept of C5_WORD_LEVELS) {
+    for (const item of concept.dataset) {
+      expect(concept.details[item.kana].kanaReading).toMatch(/^[ぁ-んァ-ヶー]+$/u);
+      expect(item.answers[0]).toMatch(/^[a-z]+$/);
+    }
+  }
+});
+
+test('玉 keeps separate readings and meanings in Shapes and Bedroom, including in Focus', () => {
+  expect(getCustomDetailsForMode(CUSTOM_C5_SHAPES_MODE)['玉']).toMatchObject({
+    readings: ['gyoku', 'tama'], meanings: ['ball', 'jewel'], phraseReadings: undefined,
+  });
+  const ball = C5_WORD_LEVELS[0].dataset.find(item => item.kana === '玉')!;
+  expect(getCustomItemDetails({ kana: '玉', __focusOriginalId: ball.id })).toMatchObject({
+    phraseReadings: ['tama'], meanings: ['ball'],
+  });
+});
+
+test.each(CUSTOM_CONCEPTS)('$tabLabel contains distinct, answerable entries', concept => {
   const items = concept.dataset;
-  expect(items).toHaveLength(30);
-  expect(new Set(items.map(item => item.kana)).size).toBe(30);
-  expect(new Set(items.map(item => item.id)).size).toBe(30);
+  expect(new Set(items.map(item => item.kana)).size).toBe(items.length);
+  expect(new Set(items.map(item => item.id)).size).toBe(items.length);
   for (const item of items) {
     expect(item.answers.length).toBeGreaterThan(0);
-    expect(CUSTOM_KANJI_DETAILS[item.kana].meanings.length).toBeGreaterThan(0);
-    const phraseReadings = getCustomPhraseReadings(item.kana);
+    expect(concept.details[item.kana].meanings.length).toBeGreaterThan(0);
+    const phraseReadings = concept.details[item.kana].phraseReadings;
     if (phraseReadings) {
       expect(item.answers).toEqual(phraseReadings);
       expect(item.onyomi).toEqual([]);
@@ -67,6 +94,7 @@ test.each([
   { label: 'C5-3 Temporal', mode: CUSTOM_C5_TEMPORAL_MODE },
   { label: 'C5-4 Time', mode: CUSTOM_C5_TIME_MODE },
   { label: 'C5-5 Modifiers', mode: CUSTOM_C5_MODIFIERS_MODE },
+  ...C5_WORD_LEVELS.map(concept => ({ label: concept.tabLabel, mode: concept.value })),
 ])('selects $label and preserves the concept when pressing C5', async ({ label, mode }) => {
   const initial = await mount();
   await act(async () => button(label).props.onPress());
@@ -79,7 +107,9 @@ test.each([
 });
 
 test.each(CUSTOM_CONCEPTS.slice(2))('$tabLabel phrases round-trip through the full Focus catalog without splitting into kana', concept => {
-  const phrases = concept.dataset.filter(item => getCustomPhraseReadings(item.kana));
+  // Pasting an ambiguous character such as 玉 resolves to the first matching concept.
+  const phrases = concept.dataset.filter(item => concept.details[item.kana].phraseReadings &&
+    CUSTOM_CONCEPTS.find(source => source.details[item.kana]) === concept);
   const result = parseFocusClipboard(formatFocusClipboard(phrases), CUSTOM_CONCEPTS);
   expect(result.entries.map(entry => entry.item)).toEqual(phrases);
   expect(result.entries.every(entry => entry.sourceMode === concept.value)).toBe(true);
@@ -91,9 +121,10 @@ test('Time covers parts of the day, relative dates, calendar periods, and hiraga
     '今朝', '毎日', '今週', '先週', '来週', '今月', '先月', '来月', '今年', '去年', '来年',
     'いつ', 'もう', 'まだ', 'すぐ',
   ]));
-  expect(getCustomPhraseReadings('今日')).toEqual(['kyou']);
-  expect(getCustomPhraseReadings('今朝')).toEqual(['kesa']);
-  expect(getCustomPhraseReadings('明後日')).toEqual(['asatte']);
+  const time = getCustomDetailsForMode(CUSTOM_C5_TIME_MODE);
+  expect(time['今日'].phraseReadings).toEqual(['kyou']);
+  expect(time['今朝'].phraseReadings).toEqual(['kesa']);
+  expect(time['明後日'].phraseReadings).toEqual(['asatte']);
 });
 
 test('Modifiers includes the requested hiragana clause forms and contextual grammar notes', () => {
@@ -102,11 +133,12 @@ test('Modifiers includes the requested hiragana clause forms and contextual gram
     'もし', 'たら', 'ても', 'ながら', 'だけ', 'しか', 'たとえば',
   ]));
   expect(CUSTOM_C5_MODIFIERS_QUIZ.filter(item => /^[\u3041-\u3096]+$/u.test(item.kana)).length).toBeGreaterThanOrEqual(24);
-  expect(getCustomPhraseReadings('なら')).toEqual(['nara']);
-  expect(getCustomPhraseReadings('から')).toEqual(['kara']);
-  expect(getCustomPhraseReadings('だから')).toEqual(['dakara']);
-  expect(CUSTOM_KANJI_DETAILS['しか'].note).toMatch(/negative predicate/);
-  expect(CUSTOM_KANJI_DETAILS['ながら'].note).toMatch(/simultaneous/);
+  const modifiers = getCustomDetailsForMode(CUSTOM_C5_MODIFIERS_MODE);
+  expect(modifiers['なら'].phraseReadings).toEqual(['nara']);
+  expect(modifiers['から'].phraseReadings).toEqual(['kara']);
+  expect(modifiers['だから'].phraseReadings).toEqual(['dakara']);
+  expect(modifiers['しか'].note).toMatch(/negative predicate/);
+  expect(modifiers['ながら'].note).toMatch(/simultaneous/);
 });
 
 test('shows C5–C1 and selects the named Shapes concept', async () => {
@@ -148,7 +180,7 @@ test.each(CUSTOM_CONCEPTS)('$tabLabel round-trips through Focus with its concept
   const items = concept.dataset;
   // Shared prompts are resolved to the first matching concept by the importer.
   const result = parseFocusClipboard(formatFocusClipboard(items), [concept]);
-  expect(result.entries).toHaveLength(30);
+  expect(result.entries).toHaveLength(items.length);
   expect(result.entries.every(entry => entry.sourceMode === concept.value)).toBe(true);
   expect(result.entries.map(entry => entry.item)).toEqual(items);
   expect(result.entries.every(entry => getCustomSourceModeFromItemId(entry.item.id) === concept.value)).toBe(true);

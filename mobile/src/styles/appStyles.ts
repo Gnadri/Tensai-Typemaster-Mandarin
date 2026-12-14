@@ -971,6 +971,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   quizKanaCellInfoLeading: { width: 96 },
+  quizLongWordCell: { width: 154 },
   quizKanaCellContentInfoLeading: {
     flexDirection: 'row',
     gap: 6,
@@ -1228,6 +1229,22 @@ export const styles = StyleSheet.create({
     borderColor: '#7f1d1d',
     backgroundColor: '#2f1117',
   },
+  glossarySearchRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  glossarySearchInput: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 44,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#475569',
+    backgroundColor: '#020817',
+    color: '#f8fafc',
+    paddingHorizontal: 14,
+    fontSize: 15,
+  },
   kanjiGlossaryList: {
     width: '100%',
     flexDirection: 'row',
@@ -1247,6 +1264,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#111827',
     overflow: 'hidden',
   },
+  glossaryWordRow: { minWidth: 340 },
   kanjiGlossaryRowFocused: {
     borderColor: '#60a5fa',
     backgroundColor: '#101b2f',

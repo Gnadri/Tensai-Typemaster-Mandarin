@@ -30,9 +30,6 @@ const path = require('node:path');
     page.setDefaultTimeout(10000);
     page.on('pageerror', error => errors.push(error.message));
     const base = `http://127.0.0.1:${server.address().port}`;
-    await require('./quiz-leaderboard-smoke.cjs')(browser, base, errors);
-    await require('./focus-files-smoke.cjs')(browser, base, errors);
-    await require('./tense-smoke.cjs')(browser, base, errors);
     const open = async () => {
       await page.goto(`${base}/quiz.html`);
       await page.getByText('Tensai Typemaster Light', { exact: true }).waitFor();
@@ -47,6 +44,51 @@ const path = require('node:path');
       assert.ok(bounds.right + 4 <= bounds.textLeft, 'Info button must have its own space before the word');
       assert.ok(bounds.top < bounds.textBottom && bounds.bottom > bounds.textTop, 'Info button must align with the word');
     };
+    const hintMode = 'English Hint (On/Kun Input)';
+    const readingMenu = page.getByRole('button', { name: 'Select reading mode', exact: true });
+    const hintOption = page.getByRole('button', { name: hintMode, exact: true });
+    for (const [view, game, variant] of [['endless', 'Endless'], ['typemaster', 'TypeMaster', 'Rapidfire'], ['typemaster', 'TypeMaster', 'Burst']]) {
+      await page.goto(`${base}/quiz.html?view=${view}&mode=jlpt_n5`);
+      // Keep the shuffled deck in source order so both reading types have known targets.
+      await page.evaluate(() => { Math.random = () => 0.999999; });
+      if (variant) await click(variant);
+      await readingMenu.click();
+      await hintOption.click();
+      await click(`Play ${game}`);
+      const answer = page.getByPlaceholder('Type an on/kun reading in romaji');
+      await page.getByText('日', { exact: true }).waitFor();
+      const dayHint = page.getByText('English hint: day / sun', { exact: true });
+      await dayHint.waitFor();
+      await answer.fill('day');
+      await page.getByText('Score: 0', { exact: true }).waitFor();
+      assert.equal(await answer.inputValue(), 'day');
+      await click('Show hints');
+      assert.equal(await dayHint.count(), 0);
+      assert.equal(await answer.count(), 0);
+      await click('Show hints');
+      await dayHint.waitFor();
+      await answer.fill('nichi');
+      await page.getByText('English hint: one', { exact: true }).waitFor();
+      await answer.fill('hitotsu');
+      await page.getByText('Score: 2', { exact: true }).waitFor();
+      await click('Stop');
+      await page.waitForFunction(({ view, variant }) => {
+        const entries = JSON.parse(localStorage.getItem('tensai-note.leaderboard-database.v3'))?.data.allTime;
+        return entries?.some(entry => entry.mode === `${view}:jlpt_n5:en_hint_on_kun` && entry.score === 2 &&
+          (!variant || entry.typemasterQueueMode === variant.toLowerCase()));
+      }, { view, variant });
+      for (const other of ['Quiz', 'Multiple Choice']) {
+        await click(other);
+        await readingMenu.click();
+        assert.equal(await hintOption.count(), 0);
+        await readingMenu.getByText('On/Kun (Default)', { exact: true }).waitFor();
+        await readingMenu.click();
+      }
+    }
+    console.log('PASS JLPT English hints, romaji readings, queue progression, hint toggle, mode restrictions and saved scores');
+    await require('./quiz-leaderboard-smoke.cjs')(browser, base, errors);
+    await require('./focus-files-smoke.cjs')(browser, base, errors);
+    await require('./tense-smoke.cjs')(browser, base, errors);
     for (const [mode, variant] of [['Quiz'], ['Endless'], ['TypeMaster', 'Rapidfire'], ['TypeMaster', 'Burst'], ['Multiple Choice']]) {
       await open();
       await click(mode);
@@ -62,12 +104,18 @@ const path = require('node:path');
       await click('Stop');
       console.log(`PASS ${mode}${variant ? ` ${variant}` : ''}: start, pause, resume, stop`);
     }
-    for (const [concept, meaning, glossaryType = 'Kanji'] of [['C5-1 Shapes', 'circle, round'], ['C5-2 Smalltalk', 'I, me, private'], ['C5-3 Temporal', 'where, which place', 'Vocabulary'], ['C5-4 Time', 'this morning', 'Vocabulary'], ['C5-5 Modifiers', 'if, if that is the case', 'Vocabulary']]) {
+    for (const [concept, meaning, glossaryType = 'Kanji', count = 30] of [
+      ['C5-1 Shapes', 'circle, round'], ['C5-2 Smalltalk', 'I, me, private'],
+      ['C5-3 Temporal', 'where, which place', 'Vocabulary'], ['C5-4 Time', 'this morning', 'Vocabulary'],
+      ['C5-5 Modifiers', 'if, if that is the case', 'Vocabulary'],
+      ['C5-L1 Bedroom', 'wake up', 'Vocabulary', 36], ['C5-L2 Kitchen', 'dining chair', 'Vocabulary', 25],
+      ['C5-L3 Living Room', 'floor lamp', 'Vocabulary', 25], ['C5-L4 Tree', 'fly', 'Vocabulary', 29],
+    ]) {
       await open();
       await click('Custom');
       await page.getByRole('button', { name: 'C5 concepts', exact: true }).click();
       await page.getByRole('button', { name: concept, exact: true }).click();
-      assert.equal(await page.locator('input[maxlength="40"]').count(), 30);
+      assert.equal(await page.locator('input[maxlength="40"]').count(), count);
       await page.getByText('Reading Mode', { exact: true }).waitFor();
       await click('Play Quiz');
       await page.locator('input[maxlength="40"]').first().fill('a');
@@ -84,7 +132,7 @@ const path = require('node:path');
           await checkLeadingInfo(page.getByRole('button', { name: `Information about ${word}`, exact: true }));
         }
       }
-      console.log(`PASS Custom ${concept}: 30 questions, reading controls, round controls and glossary`);
+      console.log(`PASS Custom ${concept}: ${count} questions, reading controls, round controls and glossary`);
     }
     for (const [mode, variant] of [['Endless'], ['TypeMaster', 'Rapidfire'], ['TypeMaster', 'Burst'], ['Multiple Choice']]) {
       await open();
@@ -325,9 +373,39 @@ const path = require('node:path');
     await click('Glossary');
     await page.getByText('circle, round', { exact: true }).waitFor();
     console.log('PASS empty Custom levels and Custom-to-Focus glossary');
+    const search = page.getByRole('textbox', { name: 'Search all glossary categories' });
+    await search.fill('  SuN  ');
+    await page.getByText('day, sun', { exact: true }).first().waitFor();
+    await page.getByText('N5', { exact: true }).waitFor();
+    await page.getByText('C5-2 Smalltalk', { exact: true }).waitFor();
+    assert.equal(await page.getByText('circle, round', { exact: true }).count(), 0);
+    await search.fill('kesa');
+    await page.getByText('this morning', { exact: true }).waitFor();
+    await search.fill('どこ');
+    await page.getByText('where, which place', { exact: true }).waitFor();
+    await search.fill('no-such-glossary-entry');
+    await page.getByText(/No matches\./).waitFor();
+    await page.getByRole('button', { name: 'Clear search' }).click();
+    await page.getByText('Focus Vocabulary Glossary', { exact: true }).waitFor();
+    await page.getByText('circle, round', { exact: true }).waitFor();
+    assert.equal(await search.inputValue(), '');
+    console.log('PASS cross-category glossary search and restoring Focus');
     await open();
     await click('Glossary');
     await page.getByText('day, sun', { exact: true }).waitFor();
+    await search.fill('今朝');
+    await page.getByText('this morning', { exact: true }).waitFor();
+    await search.fill('しょくたく');
+    await page.getByText('C5-L2 Kitchen', { exact: true }).waitFor();
+    await page.getByText('dining table', { exact: true }).waitFor();
+    await search.fill('a');
+    const cards = page.getByRole('button', { name: /^Information about / });
+    const firstPageSize = await cards.count();
+    await click('Show more results');
+    assert.ok(await cards.count() > firstPageSize);
+    await search.fill('   ');
+    await page.getByText('N5 Kanji Glossary', { exact: true }).waitFor();
+    console.log('PASS glossary search from N5, more results and whitespace reset');
     await click('Leaderboard');
     assert.match(await page.locator('body').innerText(), /Entries/);
     await click('Analysis');

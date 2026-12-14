@@ -14,7 +14,7 @@ module.exports = {
     alias: { 'react-native$': 'react-native-web' },
   },
   module: {
-    rules: [{
+    rules: [{ test: /\.txt$/i, type: 'asset/source' }, {
       test: /\.[jt]sx?$/,
       exclude: /node_modules/,
       use: {

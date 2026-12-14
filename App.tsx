@@ -17,7 +17,7 @@ import Svg, { Circle, Line, Path, Polyline, Text as SvgText } from './mobile/src
 import { styles } from './mobile/src/styles/appStyles';
 import { SaveManager } from './mobile/src/components/SaveManager';
 import { CustomLevelTabs } from './mobile/src/components/CustomLevelTabs';
-import { CUSTOM_CONCEPTS, CUSTOM_C5_SHAPES_MODE, CUSTOM_KANJI_DETAILS, getCustomPhraseReadings, getCustomSourceModeFromItemId, isCustomQuizMode } from './mobile/src/data/custom_kanji';
+import { CUSTOM_CONCEPTS, CUSTOM_C5_SHAPES_MODE, getCustomDetailsForMode, getCustomItemDetails, getCustomSourceModeFromItemId, isCustomQuizMode } from './mobile/src/data/custom_kanji';
 import { getCustomHiraganaMeanings, getCustomReadingModeAvailability, isHiraganaOnly } from './mobile/src/utils/customReadingModes';
 import { AnswerInput } from './mobile/src/web/AnswerInput';
 import { TenseControls } from './mobile/src/components/TenseControls';
@@ -1018,6 +1018,7 @@ type KanjiGlossaryEntry = {
   meanings: string[];
   note?: string;
   phraseReadings: string[];
+  kanaReading?: string;
   onyomi: KanjiGlossaryReading[];
   kunyomi: KanjiGlossaryReading[];
   officialOnyomi: string[];
@@ -1076,7 +1077,7 @@ const buildGlossaryReadingGroups = (kanji: string, readings: string[]) => {
 };
 
 const getGlossaryDetailsForMode = (mode: string) => {
-  if (isCustomQuizMode(mode)) return CUSTOM_KANJI_DETAILS;
+  if (isCustomQuizMode(mode)) return getCustomDetailsForMode(mode) || {};
   if (mode === 'jlpt_n5') return JLPT_N5_KANJI_DETAILS;
   if (mode === 'jlpt_n4') return JLPT_N4_KANJI_DETAILS;
   if (mode === 'jlpt_n4_2') return JLPT_N4_2_KANJI_DETAILS;
@@ -1088,7 +1089,7 @@ const getGlossaryDetailsForMode = (mode: string) => {
 
 const buildKanjiGlossaryEntry = (
   item: { id: string; kana: string; answers?: string[]; onyomi?: string[]; kunyomi?: string[] },
-  details: Record<string, { readings: string[]; meanings: string[]; note?: string }>,
+  details: Record<string, { readings: string[]; meanings: string[]; note?: string; phraseReadings?: string[]; kanaReading?: string }>,
   mode: string,
   index: number,
 ): KanjiGlossaryEntry => {
@@ -1096,7 +1097,7 @@ const buildKanjiGlossaryEntry = (
   const readings = Array.isArray(item.answers) && item.answers.length ? item.answers : details[kanji]?.readings || [];
   const detail = details[kanji] || { readings, meanings: [] };
   const joyo = JOYO_KANJI_READING_LOOKUP[kanji];
-  const phraseReadings = (isCustomQuizMode(mode) && getCustomPhraseReadings(kanji)) || [];
+  const phraseReadings = detail.phraseReadings || [];
   const groupedReadings = phraseReadings.length ? { onyomi: [], kunyomi: [] } : buildGlossaryReadingGroups(kanji, readings);
   return {
     id: `${mode}_glossary_${index + 1}`,
@@ -1111,6 +1112,7 @@ const buildKanjiGlossaryEntry = (
     },
     meanings: detail.meanings || [],
     note: detail.note,
+    kanaReading: detail.kanaReading,
     phraseReadings,
     onyomi: groupedReadings.onyomi,
     kunyomi: groupedReadings.kunyomi,
@@ -1131,7 +1133,7 @@ const buildKanjiGlossaryEntries = (
 
 const KANJI_GLOSSARY_ENTRIES_BY_MODE: Record<string, KanjiGlossaryEntry[]> = {
   ...Object.fromEntries(CUSTOM_CONCEPTS.map(concept => [
-    concept.value, buildKanjiGlossaryEntries(concept.dataset, CUSTOM_KANJI_DETAILS, concept.value),
+    concept.value, buildKanjiGlossaryEntries(concept.dataset, concept.details, concept.value),
   ])),
   jlpt_n5: buildKanjiGlossaryEntries(
     JLPT_N5_KANJI_QUIZ,
@@ -1159,6 +1161,10 @@ const KANJI_GLOSSARY_ENTRIES_BY_MODE: Record<string, KanjiGlossaryEntry[]> = {
   jlpt_n1_9: buildKanjiGlossaryEntries(JLPT_N1_9_KANJI_QUIZ, JLPT_N1_KANJI_DETAILS, 'jlpt_n1_9'),
   jlpt_n1_10: buildKanjiGlossaryEntries(JLPT_N1_10_KANJI_QUIZ, JLPT_N1_KANJI_DETAILS, 'jlpt_n1_10'),
 };
+
+// Focus and Bottleneck point back to these source entries.
+const ALL_GLOSSARY_ENTRIES = Object.values(KANJI_GLOSSARY_ENTRIES_BY_MODE).flat();
+const GLOSSARY_PAGE_SIZE = 60;
 
 const shuffleQuiz = (items: any[]) => {
   const next = [...items];
@@ -1524,8 +1530,10 @@ const QUIZ_MODES = [
   { value: 'focus', label: 'Focus', tabLabel: 'Focus', family: 'focus', dataset: [] },
   { value: 'bottleneck', label: 'Bottleneck', tabLabel: 'Bottleneck', family: 'focus', dataset: [] },
 ];
+const JLPT_ENGLISH_HINT_MODE = 'en_hint_on_kun';
 const JLPT_READING_MODES = [
   { value: 'on_kun', label: 'On/Kun (Default)' },
+  { value: JLPT_ENGLISH_HINT_MODE, label: 'English Hint (On/Kun Input)' },
   { value: 'joyo_full', label: 'Full Joyo Readings' },
   { value: 'onyomi_only', label: 'Onyomi only' },
   { value: 'kunyomi_only', label: 'Kunyomi only' },
@@ -1837,8 +1845,7 @@ const getNormalizedJlptReadingGroups = (item: any) => {
 };
 
 const getJlptAcceptedReadings = (item: any, jlptReadingMode: string) => {
-  const phraseReadings = isCustomQuizMode(getSourceModeFromCanonicalItemId(item.__focusOriginalId || item.id) || '')
-    ? getCustomPhraseReadings(item.kana) : undefined;
+  const phraseReadings = getCustomItemDetails(item)?.phraseReadings;
   if (phraseReadings) return phraseReadings.map(normalizeRomaji);
   const groupedReadings = getNormalizedJlptReadingGroups(item);
   const joyoReadings = getNormalizedJoyoReadingGroupsForItem(item);
@@ -1858,9 +1865,8 @@ const getJlptAcceptedReadings = (item: any, jlptReadingMode: string) => {
 const isJlptEnglishTranslateMode = (jlptReadingMode: string) =>
   JLPT_ENGLISH_TRANSLATE_MODES.includes(jlptReadingMode);
 const getJlptEnglishDisplayMeaningsForItem = (item: any) =>
-  (isCustomQuizMode(getSourceModeFromCanonicalItemId(item.__focusOriginalId || item.id) || '')
-    ? CUSTOM_KANJI_DETAILS[item.kana]?.meanings || []
-    : [...(JLPT_N5_ENGLISH_MEANINGS[item.id] || []), ...(JLPT_N4_ENGLISH_MEANINGS_BY_KANA[item.kana] || []), ...(JLPT_N4_2_ENGLISH_MEANINGS_BY_KANA[item.kana] || []), ...(JLPT_N3_ENGLISH_MEANINGS_BY_KANA[item.kana] || []), ...(JLPT_N2_ENGLISH_MEANINGS_BY_KANA[item.kana] || []), ...(JLPT_N1_ENGLISH_MEANINGS_BY_KANA[item.kana] || [])])
+  (getCustomItemDetails(item)?.meanings ??
+    [...(JLPT_N5_ENGLISH_MEANINGS[item.id] || []), ...(JLPT_N4_ENGLISH_MEANINGS_BY_KANA[item.kana] || []), ...(JLPT_N4_2_ENGLISH_MEANINGS_BY_KANA[item.kana] || []), ...(JLPT_N3_ENGLISH_MEANINGS_BY_KANA[item.kana] || []), ...(JLPT_N2_ENGLISH_MEANINGS_BY_KANA[item.kana] || []), ...(JLPT_N1_ENGLISH_MEANINGS_BY_KANA[item.kana] || [])])
     .filter(Boolean);
 const getJlptEnglishMeaningsForItem = (item: any) =>
   getJlptEnglishDisplayMeaningsForItem(item).map((value: string) => normalizeRomaji(value)).filter(Boolean);
@@ -1870,6 +1876,33 @@ const getJlptSpanishMeaningsForItem = (item: any) =>
     .filter(Boolean);
 const getJlptSpanishDisplayMeaningsForItem = (item: any) =>
   (JLPT_N5_SPANISH_MEANINGS[item.id] || []).filter(Boolean);
+const getGlossaryTranslation = (entry: KanjiGlossaryEntry, spanish: boolean) => {
+  const translations = spanish ? getJlptSpanishDisplayMeaningsForItem(entry.item) : [];
+  return translations.length
+    ? { language: 'Español', meanings: translations }
+    : { language: 'English', meanings: entry.meanings };
+};
+
+const searchGlossary = (query: string, spanish: boolean) => {
+  const exact: KanjiGlossaryEntry[] = [];
+  const partial: KanjiGlossaryEntry[] = [];
+  for (const entry of ALL_GLOSSARY_ENTRIES) {
+    const terms = [
+      entry.kanji,
+      entry.kanaReading || '',
+      ...getGlossaryTranslation(entry, spanish).meanings,
+      ...entry.phraseReadings,
+      ...entry.onyomi.map(reading => reading.value),
+      ...entry.kunyomi.map(reading => reading.value),
+      ...entry.officialOnyomi,
+      ...entry.officialKunyomi,
+    ].map(term => term.toLowerCase());
+    if (terms.includes(query)) exact.push(entry);
+    else if (terms.some(term => term.includes(query))) partial.push(entry);
+  }
+  return exact.concat(partial);
+};
+
 const getJlptAcceptedAnswers = (item: any, jlptReadingMode: string) => {
   const hiraganaMeanings = getCustomHiraganaMeanings(item, jlptReadingMode);
   if (hiraganaMeanings) return hiraganaMeanings.map(normalizeRomaji).filter(Boolean);
@@ -2289,13 +2322,21 @@ function KanaQuizView({
   const defaultQuizMode = useMemo(() => getDefaultQuizModeForWeb(), []);
   const defaultQuizView = useMemo(() => getDefaultQuizViewForWeb(), []);
   const [quizView, setQuizView] = useState(defaultQuizView);
+  const [glossarySearch, setGlossarySearch] = useState('');
+  const [glossaryLimit, setGlossaryLimit] = useState(GLOSSARY_PAGE_SIZE);
+  const updateGlossarySearch = (text: string) => {
+    setGlossarySearch(text);
+    setGlossaryLimit(GLOSSARY_PAGE_SIZE);
+  };
   const isTenseView = quizView === 'tense';
   const isTypeMasterView = quizView === 'typemaster' || isTenseView;
   const typemasterGameLabel = isTenseView ? 'Tense' : 'TypeMaster';
   const [tenseSettings, setTenseSettings] = useState<TenseSettings>(DEFAULT_TENSE_SETTINGS);
   const tenseDataset = useMemo(() => buildTenseDataset(tenseSettings), [tenseSettings]);
   const [quizMode, setQuizMode] = useState(defaultQuizMode);
-  const [jlptReadingMode, setJlptReadingMode] = useState(DEFAULT_JLPT_READING_MODE);
+  const [selectedJlptReadingMode, setSelectedJlptReadingMode] = useState(DEFAULT_JLPT_READING_MODE);
+  // English hints use the same prompts and accepted readings as On/Kun.
+  const jlptReadingMode = selectedJlptReadingMode === JLPT_ENGLISH_HINT_MODE ? DEFAULT_JLPT_READING_MODE : selectedJlptReadingMode;
   const [isJlptModeDropdownOpen, setIsJlptModeDropdownOpen] = useState(false);
   const [openJlptSetDropdownBase, setOpenJlptSetDropdownBase] = useState<string | null>(null);
   const [openKanaDropdownBase, setOpenKanaDropdownBase] = useState<string | null>(null);
@@ -3058,7 +3099,7 @@ function KanaQuizView({
     typemasterIsRunning || isTypemasterPaused || multipleChoiceIsRunning || isMultipleChoicePaused;
   useEffect(() => {
     if (!readingModeLocked && readingModeAvailability?.[jlptReadingMode]?.supported === false) {
-      setJlptReadingMode(DEFAULT_JLPT_READING_MODE);
+      setSelectedJlptReadingMode(DEFAULT_JLPT_READING_MODE);
     }
   }, [jlptReadingMode, readingModeAvailability, readingModeLocked]);
   const isFocusMode = quizMode === 'focus';
@@ -3067,8 +3108,13 @@ function KanaQuizView({
   const isFocusFamilyLoopScoring = isFocusFamilyMode && isBottleneckLoopEnabled;
   const activeFocusFamilyDataset = isBottleneckMode ? bottleneckDataset : focusDataset;
   const shouldShowJlptModeControls = quizView !== 'glossary' && (isJlptMode || isFocusFamilyMode) && !engModeEnabled;
+  const canSelectEnglishHintMode = isJlptQuizMode(quizMode) && (
+    quizView === 'endless' || quizView === 'typemaster' || (quizView === 'leaderboard' && leaderboardGameType === 'typemaster')
+  );
+  const menuReadingMode = canSelectEnglishHintMode ? selectedJlptReadingMode : jlptReadingMode;
+  const englishReadingHints = selectedJlptReadingMode === JLPT_ENGLISH_HINT_MODE && isJlptQuizMode(quizMode) && !engModeEnabled && !isTenseView;
   const isJlptJapaneseInputMode = !engModeEnabled && isJlptMode && jlptReadingMode === 'jp_on_kun_kanji';
-  const isPhraseVocabularyMode = isCustomQuizMode(quizMode) && getQuizDataset(quizMode).some(item => getCustomPhraseReadings(item.kana));
+  const isPhraseVocabularyMode = isCustomQuizMode(quizMode) && getQuizDataset(quizMode).some(item => getCustomItemDetails(item)?.phraseReadings);
   const isJlptEnglishMode = isJlptMode && (engModeEnabled || isJlptEnglishTranslateMode(jlptReadingMode));
   const isJlptFullJoyoReadingMode = isJlptMode && jlptReadingMode === JLPT_JOYO_FULL_READING_MODE;
   const isKanjiStudyMode = isJlptMode || isFocusFamilyMode;
@@ -3081,7 +3127,12 @@ function KanaQuizView({
   const activeModeKey = isTenseView ? getTenseModeKey(tenseSettings, typemasterQueueMode) : isSpanishMode
     ? `es:${getQuizModeKey(quizMode, activeModeReadingKey, false)}`
     : getQuizModeKey(quizMode, activeModeReadingKey, engModeEnabled);
-  const columnCount = isJlptJapaneseInputMode ? 4 : 5;
+  const hasLongCustomWords = (isCustomQuizMode(quizMode) || isFocusFamilyMode)
+    && quizItems.some(item => getCustomItemDetails(item)?.kanaReading);
+  const columnCount = hasLongCustomWords ? 3 : isJlptJapaneseInputMode ? 4 : 5;
+  const queueModeKey = englishReadingHints ? getQuizModeKey(quizMode, JLPT_ENGLISH_HINT_MODE) : activeModeKey;
+  const endlessModeKey = `endless:${queueModeKey}`;
+  const typemasterModeKey = getTypeMasterModeKey(queueModeKey);
 
   useEffect(() => {
     if (!engModeEnabled) return;
@@ -4570,7 +4621,6 @@ function KanaQuizView({
     setEndlessHasFinished(true);
 
     // Save to leaderboard with 'endless' prefix
-    const endlessModeKey = `endless:${activeModeKey}`;
     const timerTotalMs = timerMinutes * 60 * 1000;
     const remainingMs = timerDeadlineMsRef.current
       ? Math.max(0, timerDeadlineMsRef.current - Date.now())
@@ -4619,7 +4669,7 @@ function KanaQuizView({
       finishReason: reason,
       timerMinutes,
     });
-  }, [activeModeKey, getDatasetForMode, quizMode, recordAnalysisRound, saveBottleneckMatch, saveLeaderboardEntry, setEndlessRuntime, timerMinutes]);
+  }, [endlessModeKey, getDatasetForMode, quizMode, recordAnalysisRound, saveBottleneckMatch, saveLeaderboardEntry, setEndlessRuntime, timerMinutes]);
 
   const handleEndlessInput = useCallback(
     (text: string) => {
@@ -4892,7 +4942,6 @@ function KanaQuizView({
     setTypemasterFinishReason(reason);
 
     // Save to leaderboard with 'typemaster' prefix
-    const typemasterModeKey = getTypeMasterModeKey(activeModeKey);
     const timerTotalMs = timerMinutes * 60 * 1000;
     const remainingMs = timerDeadlineMsRef.current
       ? Math.max(0, timerDeadlineMsRef.current - Date.now())
@@ -4949,7 +4998,7 @@ function KanaQuizView({
         setLastRecordUpdate({ mode: entry.mode, ...result });
       }
     });
-  }, [activeModeKey, getDatasetForMode, quizMode, recordAnalysisRound, saveBottleneckMatch, saveLeaderboardEntry, setTypemasterRuntime, timerMinutes, typemasterQueueMode, isTenseView]);
+  }, [typemasterModeKey, getDatasetForMode, quizMode, recordAnalysisRound, saveBottleneckMatch, saveLeaderboardEntry, setTypemasterRuntime, timerMinutes, typemasterQueueMode, isTenseView]);
 
   const armTypemasterTimer = useCallback(() => {
     if (!typemasterRuntimeRef.current.isRunning || timerDeadlineMsRef.current) return;
@@ -5567,7 +5616,7 @@ function KanaQuizView({
   const activeLeaderboardModeKey = leaderboardGameType === 'tense'
     ? getTypeMasterModeKey(getTenseModeKey(tenseSettings, typemasterQueueMode))
     : leaderboardGameType === 'typemaster'
-    ? getTypeMasterModeKey(activeModeKey)
+    ? typemasterModeKey
     : leaderboardGameType === 'choice'
       ? getMultipleChoiceModeKey(activeModeKey)
       : activeModeKey;
@@ -5653,9 +5702,8 @@ function KanaQuizView({
     [activeLeaderboardSourceEntries, leaderboardPrimaryRankKey, leaderboardTimerFilter, selectLeaderboardEntries],
   );
   const completedModeLabel = getQuizModeLabel(activeModeKey);
-  const typemasterModeKey = getTypeMasterModeKey(activeModeKey);
   const multipleChoiceModeKey = getMultipleChoiceModeKey(activeModeKey);
-  const isBottleneckEndlessMode = isBottleneckModeKey(`endless:${activeModeKey}`);
+  const isBottleneckEndlessMode = isBottleneckModeKey(endlessModeKey);
   const isBottleneckTypemasterMode = isBottleneckModeKey(typemasterModeKey);
   const isBottleneckMultipleChoiceMode = isBottleneckModeKey(multipleChoiceModeKey);
   const completedLeaderboardScopeOptions = isFocusModeKey(activeModeKey)
@@ -5679,9 +5727,13 @@ function KanaQuizView({
     ? Math.max(0, Math.min(typemasterBurstCursor, Math.max(typemasterQueue.length - 1, 0)))
     : 0;
   const typemasterCurrentTarget = typemasterQueue.length > 0 ? typemasterQueue[typemasterCurrentTargetIndex] : null;
-  const typemasterHintText = typemasterCurrentTarget
-    ? getHintTextForItem(typemasterCurrentTarget.item)
-    : 'Start to begin...';
+  const queueTarget = isTypeMasterView ? typemasterCurrentTarget?.item : quizView === 'endless' ? endlessVisibleChars[0]?.item : null;
+  const englishHint = englishReadingHints && queueTarget
+    ? getGlossaryDetailsForMode(quizMode)[queueTarget.kana]?.meanings.join(' / ')
+    : '';
+  const queueInputLabel = englishHint ? `English hint: ${englishHint}` : 'Type here:';
+  const queueInputPlaceholder = !queueTarget ? 'Start to begin...'
+    : englishReadingHints ? 'Type an on/kun reading in romaji' : `Type: ${getHintTextForItem(queueTarget)}`;
   const multipleChoicePromptText = multipleChoiceTarget
     ? getMultipleChoicePromptTextForItem(multipleChoiceTarget.item)
     : 'Start to begin...';
@@ -5779,11 +5831,18 @@ function KanaQuizView({
     : isKanjiQuizMode(quizMode)
       ? quizMode
       : 'jlpt_n5';
-  const activeGlossaryEntries = activeGlossaryMode === 'focus'
+  const categoryGlossaryEntries = activeGlossaryMode === 'focus'
     ? focusGlossaryEntries
     : activeGlossaryMode === 'bottleneck'
       ? bottleneckGlossaryEntries
       : KANJI_GLOSSARY_ENTRIES_BY_MODE[activeGlossaryMode] || KANJI_GLOSSARY_ENTRIES_BY_MODE.jlpt_n5;
+  const glossaryQuery = glossarySearch.trim().toLowerCase();
+  const glossaryMatches = useMemo(
+    () => glossaryQuery ? searchGlossary(glossaryQuery, isSpanishMode) : null,
+    [glossaryQuery, isSpanishMode],
+  );
+  const activeGlossaryEntries = glossaryMatches ?? categoryGlossaryEntries;
+  const visibleGlossaryEntries = glossaryMatches ? glossaryMatches.slice(0, glossaryLimit) : categoryGlossaryEntries;
   const activeGlossaryModeLabel = activeGlossaryMode === 'focus'
     ? 'Focus'
     : activeGlossaryMode === 'bottleneck'
@@ -6423,6 +6482,7 @@ function KanaQuizView({
       resetTypemasterToSetup();
     }
     setQuizView(nextView);
+    if (nextView !== 'glossary') updateGlossarySearch('');
     closeQuizDropdownMenus();
     if (nextView === 'glossary' && !isKanjiQuizMode(quizMode) && quizMode !== 'focus' && quizMode !== 'bottleneck') {
       setQuizFamily('jlpt');
@@ -6951,14 +7011,15 @@ function KanaQuizView({
                 }}
               >
                 <Text style={styles.quizDropdownTriggerText}>
-                  {(JLPT_READING_MODES.find(option => option.value === jlptReadingMode) || JLPT_READING_MODES[0]).label}
+                  {(JLPT_READING_MODES.find(option => option.value === menuReadingMode) || JLPT_READING_MODES[0]).label}
                 </Text>
                 <Text style={styles.quizDropdownTriggerChevron}>{isJlptModeDropdownOpen ? '▲' : '▼'}</Text>
               </Pressable>
               {isJlptModeDropdownOpen ? (
                 <View style={styles.quizDropdownMenu}>
                   {JLPT_READING_MODES.map(option => {
-                    const selected = option.value === jlptReadingMode;
+                    if (option.value === JLPT_ENGLISH_HINT_MODE && !canSelectEnglishHintMode) return null;
+                    const selected = option.value === menuReadingMode;
                     const disabled = readingModeLocked || readingModeAvailability?.[option.value]?.supported === false;
                     const disabledReason = readingModeLocked ? 'Stop the round to change reading mode.'
                       : readingModeAvailability?.[option.value]?.reason;
@@ -6973,7 +7034,7 @@ function KanaQuizView({
                         style={[styles.quizDropdownMenuItem, selected && styles.quizDropdownMenuItemActive, disabled && styles.quizDropdownMenuItemDisabled]}
                         onPress={() => {
                           if (disabled) return;
-                          setJlptReadingMode(option.value);
+                          setSelectedJlptReadingMode(option.value);
                           selectQuizMode(quizMode);
                           if (quizView === 'endless') resetEndlessToSetup();
                           if (isTypeMasterView) resetTypemasterToSetup();
@@ -7441,7 +7502,7 @@ function KanaQuizView({
                 <View>
                   {typemasterShowHints && (
                     <Text style={{ color: '#94a3b8', fontSize: 14, marginBottom: 8 }}>
-                      Type here:
+                      {queueInputLabel}
                     </Text>
                   )}
                   <AnswerInput
@@ -7470,7 +7531,7 @@ function KanaQuizView({
                     editable={typemasterIsRunning}
                     autoCapitalize="none"
                     autoCorrect={false}
-                    placeholder={typemasterShowHints ? `Type: ${typemasterHintText}` : ''}
+                    placeholder={typemasterShowHints ? queueInputPlaceholder : ''}
                     placeholderTextColor="#64748b"
                   />
                 </View>
@@ -7893,7 +7954,7 @@ function KanaQuizView({
                 <View>
                   {endlessShowHints && (
                     <Text style={{ color: '#94a3b8', fontSize: 14, marginBottom: 8 }}>
-                      Type here:
+                      {queueInputLabel}
                     </Text>
                   )}
                   <AnswerInput
@@ -7914,13 +7975,7 @@ function KanaQuizView({
                     editable={endlessIsRunning}
                     autoCapitalize="none"
                     autoCorrect={false}
-                    placeholder={
-                      endlessShowHints
-                        ? (endlessVisibleChars.length > 0
-                          ? `Type: ${getHintTextForItem(endlessVisibleChars[0].item)}`
-                          : 'Start to begin...')
-                        : ''
-                    }
+                    placeholder={endlessShowHints ? queueInputPlaceholder : ''}
                     placeholderTextColor="#64748b"
                   />
                 </View>
@@ -8179,9 +8234,13 @@ function KanaQuizView({
           <View style={styles.quizFinishCard}>
             <View style={styles.kanjiGlossaryHeader}>
               <View>
-                <Text style={styles.quizFinishTitle}>{activeGlossaryModeLabel} {glossaryHasPhrases ? 'Vocabulary' : 'Kanji'} Glossary</Text>
-                <Text style={styles.quizFinishSubtitle}>
-                  {activeGlossaryEntries.length} {glossaryHasPhrases ? 'words and phrases' : 'kanji'} / {activeGlossaryUnofficialCount} outside-Joyo readings
+                <Text style={styles.quizFinishTitle}>
+                  {glossaryMatches ? 'Glossary · All categories' : `${activeGlossaryModeLabel} ${glossaryHasPhrases ? 'Vocabulary' : 'Kanji'} Glossary`}
+                </Text>
+                <Text style={styles.quizFinishSubtitle} accessibilityLiveRegion="polite">
+                  {glossaryMatches
+                    ? `${glossaryMatches.length} ${glossaryMatches.length === 1 ? 'match' : 'matches'}`
+                    : `${activeGlossaryEntries.length} ${glossaryHasPhrases ? 'words and phrases' : 'kanji'} / ${activeGlossaryUnofficialCount} outside-Joyo readings`}
                 </Text>
               </View>
               <View style={styles.kanjiGlossaryLegend}>
@@ -8190,8 +8249,29 @@ function KanaQuizView({
               </View>
             </View>
 
+            <View style={styles.glossarySearchRow}>
+              <TextInput
+                style={styles.glossarySearchInput}
+                accessibilityLabel="Search all glossary categories"
+                placeholder="Search all categories by word, reading or meaning"
+                placeholderTextColor="#94a3b8"
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={glossarySearch}
+                onChangeText={updateGlossarySearch}
+              />
+              {glossarySearch.length > 0 && (
+                <Pressable accessibilityRole="button" accessibilityLabel="Clear search" style={styles.quizResetButton} onPress={() => updateGlossarySearch('')}>
+                  <Text style={styles.quizResetButtonLabel}>Clear</Text>
+                </Pressable>
+              )}
+            </View>
+            {glossaryMatches?.length === 0 && (
+              <Text style={styles.quizFinishSubtitle}>No matches. Try another word, reading or meaning.</Text>
+            )}
             <View style={styles.kanjiGlossaryList}>
-              {activeGlossaryEntries.map(entry => {
+              {visibleGlossaryEntries.map(entry => {
+                const translation = getGlossaryTranslation(entry, isSpanishMode);
                 const entryIsFocused = isFocusedItem(entry.item, entry.sourceMode);
                 const entryIsBottleneck = isBottleneckItem(entry.item, entry.sourceMode);
                 return (
@@ -8199,6 +8279,7 @@ function KanaQuizView({
                     key={entry.id}
                     style={[
                       styles.kanjiGlossaryRow,
+                      entry.kanaReading && styles.glossaryWordRow,
                       entryIsFocused && styles.kanjiGlossaryRowFocused,
                       entryIsBottleneck && styles.kanjiGlossaryRowBottleneck,
                     ]}
@@ -8241,10 +8322,13 @@ function KanaQuizView({
                       </Text>
                     </View>
                     <View style={styles.kanjiGlossaryBody}>
+                      {glossaryMatches && (
+                        <Text style={styles.kanjiGlossaryOfficialText}>{getQuizModeOption(entry.sourceMode)?.tabLabel}</Text>
+                      )}
                       <View style={styles.kanjiGlossaryMeaningRow}>
-                        <Text style={styles.kanjiGlossaryLabel}>{isSpanishMode ? 'Español' : 'English'}</Text>
+                        <Text style={styles.kanjiGlossaryLabel}>{translation.language}</Text>
                         <Text style={styles.kanjiGlossaryMeanings}>
-                          {(isSpanishMode ? getJlptSpanishDisplayMeaningsForItem(entry.item) : entry.meanings).join(', ') || '-'}
+                          {translation.meanings.join(', ') || '-'}
                         </Text>
                       </View>
                       {entry.note ? <Text style={styles.kanjiGlossaryOfficialText}>{entry.note}</Text> : null}
@@ -8252,7 +8336,10 @@ function KanaQuizView({
                         {entry.phraseReadings.length ? (
                           <View style={styles.kanjiGlossaryReadingRow}>
                             <Text style={styles.kanjiGlossaryLabel}>Reading</Text>
-                            <Text style={styles.kanjiGlossaryMeanings}>{entry.phraseReadings.join(' / ')}</Text>
+                            <Text style={styles.kanjiGlossaryMeanings}>
+                              {entry.kanaReading && entry.kanaReading !== entry.kanji ? `${entry.kanaReading} / ` : ''}
+                              {entry.phraseReadings.join(' / ')}
+                            </Text>
                           </View>
                         ) : (
                           <>
@@ -8279,6 +8366,12 @@ function KanaQuizView({
                 );
               })}
             </View>
+            {visibleGlossaryEntries.length < activeGlossaryEntries.length && (
+              <Pressable accessibilityRole="button" style={[styles.quizResetButton, { alignSelf: 'center' }]}
+                onPress={() => setGlossaryLimit(limit => limit + GLOSSARY_PAGE_SIZE)}>
+                <Text style={styles.quizResetButtonLabel}>Show more results</Text>
+              </Pressable>
+            )}
           </View>
         ) : hasFinished ? (
           <View style={styles.quizFinishCard}>
@@ -8417,8 +8510,9 @@ function KanaQuizView({
                     <View
                       style={[
                         styles.quizKanaCell,
+                        hasLongCustomWords && styles.quizLongWordCell,
                         isJlptJapaneseInputMode && styles.quizKanaCellWide,
-                        shouldShowJlptKanjiInfo && !usesJapaneseInputForItem(item) && isHiraganaOnly(item.kana) && styles.quizKanaCellInfoLeading,
+                        shouldShowJlptKanjiInfo && !usesJapaneseInputForItem(item) && isHiraganaOnly(item.kana) && !hasLongCustomWords && styles.quizKanaCellInfoLeading,
                         engModeEnabled && styles.quizKanaCellEnglish,
                         isFocusedItem(item) && styles.quizKanaCellFocused,
                         isBottleneckItem(item) && styles.quizKanaCellBottleneck,
@@ -8427,7 +8521,7 @@ function KanaQuizView({
                       <View
                         style={[
                           styles.quizKanaCellContent,
-                          shouldShowJlptKanjiInfo && !usesJapaneseInputForItem(item) && isHiraganaOnly(item.kana) && styles.quizKanaCellContentInfoLeading,
+                          shouldShowJlptKanjiInfo && !usesJapaneseInputForItem(item) && (hasLongCustomWords || isHiraganaOnly(item.kana)) && styles.quizKanaCellContentInfoLeading,
                           isJlptJapaneseInputMode ? { alignItems: 'flex-start' } : null,
                           engModeEnabled && styles.quizKanaCellContentEnglish,
                         ]}
@@ -8437,7 +8531,7 @@ function KanaQuizView({
                             onPress={() => openJishoWord(item.kana)}
                             accessibilityRole="button"
                             accessibilityLabel={`Information about ${item.kana}`}
-                            style={[styles.quizKanjiInfoButton, isHiraganaOnly(item.kana) && styles.hiraganaInfoButtonLeading]}
+                            style={[styles.quizKanjiInfoButton, (hasLongCustomWords || isHiraganaOnly(item.kana)) && styles.hiraganaInfoButtonLeading]}
                             hitSlop={isHiraganaOnly(item.kana) ? 2 : 6}
                           >
                             <Text style={styles.quizKanjiInfoLabel}>i</Text>

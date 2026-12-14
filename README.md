@@ -5,6 +5,15 @@ game modes and CSS. Quiz, Endless, TypeMaster, Choice, Focus, Bottleneck, timers
 scoring, leaderboards, analysis, clipboard tools, Save Manager and import/export
 retain the original implementation.
 
+In **Endless** or **TypeMaster**, choose a JLPT set and select
+**English Hint (On/Kun Input)** from **JLPT Mode**. With **Show hints** on,
+the English meaning appears above the answer field. Type any listed on’yomi
+or kun’yomi reading in romaji to advance.
+
+In **Glossary**, type a word, reading, or meaning to search across all JLPT
+and Custom sets, even from Focus or Bottleneck. **Clear** returns to the
+selected category.
+
 The **Tense** tab uses TypeMaster's five-card queue, Rapidfire/Burst variants,
 timer, hints, and pause/resume controls to practise conjugations of 30 common
 beginner (N5-focused) verbs. Each card shows the dictionary form and the requested
@@ -25,6 +34,20 @@ and [causative/passive](https://guidetojapanese.org/learn/complete/causative_pas
 Custom quizzes are available under **Custom → C5**: **C5-1 Shapes**,
 **C5-2 Smalltalk**, **C5-3 Temporal**, **C5-4 Time**, and **C5-5 Modifiers**, each with 30 entries. Use the arrow beside C5 to choose a
 concept. Reading modes, glossary, Focus, and all game types work with these sets.
+
+The same menu includes four levels from [Words by Level](assets/Words%20by%20Level.txt).
+All 115 entries are included. The prologue and powers stay with their scenes.
+
+| Level | Scene | Entries |
+| --- | --- | ---: |
+| C5-L1 | Bedroom | 36 |
+| C5-L2 | Kitchen | 25 |
+| C5-L3 | Living Room | 25 |
+| C5-L4 | Tree | 29 |
+
+The default mode accepts the romaji from the file. Search the glossary by
+Japanese spelling, kana reading, romaji, or English meaning.
+
 Temporal covers relative location, distance, directions, and spatial areas with
 kanji and phrases such as ここ, そこ, あそこ, どこ, この辺, 近い, and 遠い.
 Time covers parts of the day, relative dates, weeks/months/years, and timing words,

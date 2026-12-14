@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "120",
   "name": "Tensai Typemaster Mandarin ver.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Practice pinyin and all HSK levels offline with Quiz, Endless, TypeMaster, Tense, Choice and saved Focus lists.",
   "permissions": ["storage"],
   "icons": {

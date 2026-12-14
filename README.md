@@ -1,8 +1,16 @@
 # Tensai Typemaster Mandarin ver.
 
-An offline Mandarin typing trainer for Chrome and Edge. It installs separately from Tensai Typemaster Light and has its own saved progress.
+An offline Mandarin typing trainer for Chrome, Edge and Firefox. It installs separately from Tensai Typemaster Light and has its own saved progress.
 
-## Install
+## Firefox
+
+Download [the unsigned Firefox XPI](Mandarin-Firefox-unsigned.xpi) using **Download raw file**. For a temporary installation, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select the XPI. Firefox removes it on restart.
+
+For permanent installation in standard Firefox, **Install Add-on From File** requires a [Mozilla-signed XPI](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/). The unsigned build can be submitted for unlisted signing.
+
+To rebuild the XPI, run `npm run build` and then `npm run package:firefox` with Python 3 installed.
+
+## Chrome and Edge
 
 1. Open `chrome://extensions` or `edge://extensions` in version 120 or later.
 2. Enable **Developer mode** and click **Load unpacked**.

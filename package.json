@@ -1,13 +1,14 @@
 {
   "name": "tensai-typemaster-mandarin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Offline Mandarin typing practice with pinyin and the full HSK vocabulary.",
   "scripts": {
     "build": "node scripts/run.cjs build",
     "build:extension": "npm run build",
     "test": "node scripts/run.cjs test",
-    "package": "node scripts/package.cjs"
+    "package": "node scripts/package.cjs",
+    "package:firefox": "python scripts/package_firefox.py"
   },
   "dependencies": {
     "react": "19.1.1",

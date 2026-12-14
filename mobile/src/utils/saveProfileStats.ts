@@ -89,7 +89,7 @@ export const buildSaveProfileStats = (profiles: readonly SaveProfileStatsInput[]
     const countItems = (items: unknown, field: 'focusItemCount' | 'bottleneckItemCount', ids: Set<string>) => {
       asObjects(items).forEach((entry, itemIndex) => {
         const sourceMode = typeof entry.sourceMode === 'string' && entry.sourceMode ? entry.sourceMode : 'unknown';
-        const identity = entry.item?.id ?? entry.key ?? entry.item?.kana ?? `missing:${profileIndex}:${itemIndex}`;
+        const identity = entry.item?.id ?? entry.key ?? entry.item?.prompt ?? `missing:${profileIndex}:${itemIndex}`;
         ids.add(JSON.stringify([sourceMode, `${identity}`]));
         stats[field] += 1;
         const source = sourceModes.get(sourceMode) || { sourceMode, focusItemCount: 0, bottleneckItemCount: 0 };

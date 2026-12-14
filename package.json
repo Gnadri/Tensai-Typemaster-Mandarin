@@ -1,8 +1,8 @@
 {
-  "name": "tensai-typemaster-light",
+  "name": "tensai-typemaster-mandarin",
   "version": "1.0.0",
   "private": true,
-  "description": "Tensai Typemaster Light: offline text, translations and every game mode.",
+  "description": "Offline Mandarin typing practice with pinyin and the full HSK vocabulary.",
   "scripts": {
     "build": "node scripts/run.cjs build",
     "build:extension": "npm run build",

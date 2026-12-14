@@ -941,68 +941,66 @@ export const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: '#334155',
   },
-  quizKanaCell: {
+  quizPromptCell: {
     width: 70,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#0f172a',
     paddingVertical: 10,
   },
-  quizKanaCellEnglish: {
+  quizPromptCellEnglish: {
     width: 126,
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
     paddingHorizontal: 8,
   },
-  quizKanaCellFocused: {
+  quizPromptCellFocused: {
     backgroundColor: '#223558',
   },
-  quizKanaCellBottleneck: {
+  quizPromptCellBottleneck: {
     backgroundColor: '#eff6ff',
   },
-  quizKanaCellContent: {
+  quizPromptCellContent: {
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
-  quizKanaCellContentEnglish: {
+  quizPromptCellContentEnglish: {
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
   },
-  quizKanaCellInfoLeading: { width: 96 },
   quizLongWordCell: { width: 154 },
-  quizKanaCellContentInfoLeading: {
+  quizPromptCellContentInfoLeading: {
     flexDirection: 'row',
     gap: 6,
     paddingHorizontal: 4,
   },
-  hiraganaInfoRow: { flexDirection: 'row', gap: 6 },
-  hiraganaInfoButtonLeading: {
+  leadingInfoButton: {
     position: 'relative',
     top: 0,
     right: 0,
     flexShrink: 0,
     alignSelf: 'center',
   },
-  quizKanaText: { color: '#ffffff', fontWeight: '700', fontSize: 18 },
-  quizKanaTextPhrase: { fontSize: 15, lineHeight: 22, textAlign: 'center' },
-  quizKanaTextBottleneck: {
+  quizPromptText: { color: '#ffffff', fontWeight: '700', fontSize: 18 },
+  quizPromptTextPhrase: { fontSize: 15, lineHeight: 22, textAlign: 'center' },
+  quizPromptTextBottleneck: {
     color: '#020617',
   },
-  quizKanaTextEnglish: {
+  quizPromptTextEnglish: {
     fontSize: 16,
     lineHeight: 20,
     fontWeight: '700',
     flexWrap: 'wrap',
   },
-  quizKanaTextEnglishAlphabet: {
+  quizPromptTextEnglishAlphabet: {
     fontSize: 30,
     lineHeight: 34,
     letterSpacing: 0.5,
     fontWeight: '800',
   },
-  quizKanjiInfoButton: {
+  quizHanziInfoButton: {
     position: 'absolute',
     top: -2,
     right: 6,
@@ -1016,20 +1014,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 2,
   },
-  quizKanjiInfoLabel: {
+  quizHanziInfoLabel: {
     color: '#93c5fd',
     fontSize: 8,
     fontWeight: '700',
     lineHeight: 8,
-  },
-  quizKanaCellWide: {
-    width: 220,
-    alignItems: 'flex-start',
-    paddingHorizontal: 8,
-  },
-  quizKanaTextWide: {
-    fontSize: 12,
-    fontWeight: '600',
   },
   quizAnswerInput: {
     flex: 1,
@@ -1199,35 +1188,13 @@ export const styles = StyleSheet.create({
   },
   quizFinishTitle: { color: '#f8fafc', fontSize: 22, fontWeight: '800' },
   quizFinishSubtitle: { color: '#94a3b8', fontSize: 14 },
-  kanjiGlossaryHeader: {
+  hanziGlossaryHeader: {
     width: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     gap: 12,
-  },
-  kanjiGlossaryLegend: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 8,
-  },
-  kanjiGlossaryLegendText: {
-    color: '#cbd5e1',
-    fontSize: 12,
-    fontWeight: '800',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 3,
-    backgroundColor: '#111827',
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  kanjiGlossaryLegendOutside: {
-    color: '#fecaca',
-    borderColor: '#7f1d1d',
-    backgroundColor: '#2f1117',
   },
   glossarySearchRow: {
     flexDirection: 'row',
@@ -1245,14 +1212,14 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 14,
     fontSize: 15,
   },
-  kanjiGlossaryList: {
+  hanziGlossaryList: {
     width: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'stretch',
     gap: 10,
   },
-  kanjiGlossaryRow: {
+  hanziGlossaryRow: {
     width: '24%',
     minWidth: 230,
     minHeight: 156,
@@ -1264,15 +1231,15 @@ export const styles = StyleSheet.create({
     backgroundColor: '#111827',
     overflow: 'hidden',
   },
-  glossaryWordRow: { minWidth: 340 },
-  kanjiGlossaryRowFocused: {
+  glossaryWordRow: { flexGrow: 1, flexBasis: 340, maxWidth: 475, minWidth: 300, minHeight: 114 },
+  hanziGlossaryRowFocused: {
     borderColor: '#60a5fa',
     backgroundColor: '#101b2f',
   },
-  kanjiGlossaryRowBottleneck: {
+  hanziGlossaryRowBottleneck: {
     borderColor: '#bfdbfe',
   },
-  kanjiGlossaryKanjiBlock: {
+  hanziGlossaryHanziBlock: {
     width: 72,
     position: 'relative',
     alignItems: 'center',
@@ -1284,64 +1251,49 @@ export const styles = StyleSheet.create({
     borderRightWidth: 1,
     borderRightColor: '#27364d',
   },
-  kanjiGlossaryKanjiBlockFocused: {
+  hanziGlossaryHanziBlockFocused: {
     backgroundColor: '#223558',
   },
-  kanjiGlossaryPhraseBlock: {
+  hanziGlossaryPhraseBlock: {
     width: 136,
   },
-  kanjiGlossaryHiraganaBlock: {
-    flexDirection: 'row',
-    gap: 6,
-    paddingTop: 14,
-  },
-  kanjiGlossaryHiraganaPhrase: { fontSize: 22, lineHeight: 30 },
-  kanjiGlossaryPhrase: {
+  hanziGlossaryPhrase: {
     fontSize: 26,
     lineHeight: 34,
     textAlign: 'center',
   },
-  kanjiGlossaryKanjiBlockBottleneck: {
+  hanziGlossaryHanziBlockBottleneck: {
     backgroundColor: '#eff6ff',
     borderRightColor: '#bfdbfe',
   },
-  kanjiGlossaryKanji: {
+  hanziGlossaryHanzi: {
     color: '#f8fafc',
     fontSize: 34,
     lineHeight: 40,
     fontWeight: '800',
   },
-  kanjiGlossaryKanjiBottleneck: {
+  hanziGlossaryHanziBottleneck: {
     color: '#020617',
   },
-  kanjiGlossaryInfoButton: {
+  hanziGlossaryInfoButton: {
     position: 'absolute',
     top: 6,
     right: 6,
   },
-  kanjiGlossaryBody: {
+  hanziGlossaryBody: {
     flex: 1,
     minWidth: 0,
     paddingVertical: 10,
     paddingHorizontal: 10,
     gap: 6,
   },
-  kanjiGlossaryMeaningRow: {
+  hanziGlossaryMeaningRow: {
     flexDirection: 'row',
     gap: 8,
     alignItems: 'center',
     minHeight: 22,
   },
-  kanjiGlossaryReadingRows: {
-    gap: 4,
-  },
-  kanjiGlossaryReadingRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-    minHeight: 22,
-  },
-  kanjiGlossaryLabel: {
+  hanziGlossaryLabel: {
     width: 58,
     color: '#94a3b8',
     fontSize: 10,
@@ -1350,7 +1302,7 @@ export const styles = StyleSheet.create({
     textTransform: 'uppercase',
     paddingTop: 2,
   },
-  kanjiGlossaryMeanings: {
+  hanziGlossaryMeanings: {
     flex: 1,
     minWidth: 0,
     color: '#e2e8f0',
@@ -1358,42 +1310,7 @@ export const styles = StyleSheet.create({
     lineHeight: 16,
     fontWeight: '700',
   },
-  kanjiGlossaryReadingPills: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 4,
-  },
-  kanjiGlossaryReadingPill: {
-    color: '#dbeafe',
-    fontSize: 11,
-    lineHeight: 14,
-    fontWeight: '800',
-    paddingVertical: 2,
-    paddingHorizontal: 6,
-    borderRadius: 3,
-    backgroundColor: '#14234a',
-    borderWidth: 1,
-    borderColor: '#31559c',
-  },
-  kanjiGlossaryReadingPillOutsideJoyo: {
-    color: '#fecaca',
-    backgroundColor: '#301116',
-    borderColor: '#dc2626',
-  },
-  kanjiGlossaryEmptyValue: {
-    color: '#64748b',
-    fontSize: 12,
-    lineHeight: 22,
-    fontWeight: '700',
-  },
-  kanjiGlossaryOfficialRow: {
-    borderTopWidth: 1,
-    borderTopColor: '#1f2937',
-    paddingTop: 8,
-  },
-  kanjiGlossaryOfficialText: {
+  hanziGlossaryOfficialText: {
     color: '#94a3b8',
     fontSize: 10,
     lineHeight: 14,

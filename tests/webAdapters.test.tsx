@@ -9,13 +9,13 @@ test('browser SVG preserves chart coordinates, labels and icon strokes', () => {
     <Polyline points="10,20 30,40" fill="none" strokeLinecap="round" />
     <Circle cx={30} cy={40} r="5" />
     <Path d="M1 1L2 2" strokeLinejoin="round" />
-    <Text x={12} y={50} textAnchor="middle" fontSize="11">日本語 · 100</Text>
+    <Text x={12} y={50} textAnchor="middle" fontSize="11">普通话 · 100</Text>
   </Svg>);
   expect(html).toContain('viewBox="0 0 800 220"');
   expect(html).toContain('stroke-width="1"');
   expect(html).toContain('stroke-linecap="round"');
   expect(html).toContain('text-anchor="middle"');
-  expect(html).toContain('日本語 · 100');
+  expect(html).toContain('普通话 · 100');
 });
 
 test('browser storage retains exact legacy keys and values, including batch saves', async () => {
@@ -26,10 +26,10 @@ test('browser storage retains exact legacy keys and values, including batch save
   } };
   try {
     expect(await storage.getItem('missing')).toBeNull();
-    await storage.setItem('tensai-note.quiz-focus.v1', '["日本語"]');
-    expect(items.get('tensai-note.quiz-focus.v1')).toBe('["日本語"]');
-    await storage.multiSet([['english', 'hello'], ['spanish', 'hola']]);
-    expect(await storage.getItem('spanish')).toBe('hola');
+    await storage.setItem('tensai-note.quiz-focus.v1', '["普通话"]');
+    expect(items.get('tensai-note.quiz-focus.v1')).toBe('["普通话"]');
+    await storage.multiSet([['english', 'hello'], ['mandarin', '你好']]);
+    expect(await storage.getItem('mandarin')).toBe('你好');
     (globalThis as any).window.localStorage.setItem = () => { throw new Error('Quota exceeded'); };
     await expect(storage.setItem('save', 'value')).rejects.toThrow('Quota exceeded');
     await expect(storage.multiSet([['save', 'value']])).rejects.toThrow('Quota exceeded');

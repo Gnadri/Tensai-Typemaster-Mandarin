@@ -4,7 +4,7 @@ import {
 } from '../mobile/src/utils/leaderboardRepository';
 import { buildSaveProfilesExportPayload, convertLegacySnapshotsToProfiles, normalizeSaveProfilesPayload } from '../mobile/src/utils/saveProfiles';
 
-const item = (key: string) => ({ key, sourceMode: 'hiragana', item: { id: key, kana: key } });
+const item = (key: string) => ({ key, sourceMode: 'pinyin_initials', item: { id: key, prompt: key } });
 const run = (id: string, extra = {}) => ({
   id, mode: 'focus:jp_reading', date: 100, timeMs: 12000, score: 5, total: 5,
   finishReason: 'complete', ...extra,
@@ -186,7 +186,7 @@ test('moving and renaming a Focus file preserve its contents and survive a backu
 test('equivalent unions retain history and overwriting a profile with a different set archives its old board', async () => {
   const { repository } = harness();
   const union = getFocusSetKey([item('a'), item('b')]);
-  await repository.mergeAllTime([run('global', { mode: 'hiragana' })]);
+  await repository.mergeAllTime([run('global', { mode: 'pinyin_initials' })]);
   await repository.saveProfile(profile('saved', ['a', 'b'], [run('union-round')]));
   await repository.saveProfile(profile('saved', ['b'], [], { bottleneckItems: [item('a')] }), { overwrite: true });
   expect(ids((await repository.read()).data.profiles[0].focusLeaderboard)).toEqual(['union-round']);
@@ -201,7 +201,7 @@ test('equivalent unions retain history and overwriting a profile with a differen
 test('Focus deletion is scoped and tombstones prevent stale snapshots, imports, merges, or append from restoring it', async () => {
   const { repository, reopen } = harness();
   const removed = run('shared-id');
-  await repository.mergeAllTime([run('shared-id', { mode: 'hiragana' })]);
+  await repository.mergeAllTime([run('shared-id', { mode: 'pinyin_initials' })]);
   await repository.saveProfile(profile('a1', ['a'], [removed, run('keep')]));
   await repository.saveProfile(profile('a2', ['a'], [removed]));
   await repository.saveProfile(profile('b', ['b'], [removed]));
@@ -223,8 +223,8 @@ test('Focus deletion is scoped and tombstones prevent stale snapshots, imports, 
 
 test('all-time deletion does not affect Focus and cannot be undone by stale all-time merges', async () => {
   const { repository } = harness();
-  const global = run('global', { mode: 'hiragana' });
-  await repository.mergeAllTime([global, run('keep-global', { mode: 'katakana' })]);
+  const global = run('global', { mode: 'pinyin_initials' });
+  await repository.mergeAllTime([global, run('keep-global', { mode: 'pinyin_finals' })]);
   await repository.append(run('global'), { focusSetKey: keyA });
   await repository.removeEntry(global, keyA);
   await repository.mergeAllTime([global, run('focus-rejected'), run('bottleneck-rejected', { mode: 'bottleneck' })]);

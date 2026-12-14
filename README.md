@@ -1,117 +1,51 @@
-# Tensai Typemaster Light
+# Tensai Typemaster Mandarin ver.
 
-A separate, offline Chrome/Edge extension with the original text, translations,
-game modes and CSS. Quiz, Endless, TypeMaster, Choice, Focus, Bottleneck, timers,
-scoring, leaderboards, analysis, clipboard tools, Save Manager and import/export
-retain the original implementation.
-
-In **Endless** or **TypeMaster**, choose a JLPT set and select
-**English Hint (On/Kun Input)** from **JLPT Mode**. With **Show hints** on,
-the English meaning appears above the answer field. Type any listed on’yomi
-or kun’yomi reading in romaji to advance.
-
-In **Glossary**, type a word, reading, or meaning to search across all JLPT
-and Custom sets, even from Focus or Bottleneck. **Clear** returns to the
-selected category.
-
-The **Tense** tab uses TypeMaster's five-card queue, Rapidfire/Burst variants,
-timer, hints, and pause/resume controls to practise conjugations of 30 common
-beginner (N5-focused) verbs. Each card shows the dictionary form and the requested
-form/style—for example, 行く → Past, Plain → 行った / itta. Choose one verb or all
-verbs, one form or mixed forms, and plain, polite, or both styles.
-**N5 basics** covers non-past, negative, past, and past negative. Broader practice
-also includes te-form, progressive/state, desire, potential, volitional,
-conditionals, commands/requests, passive, causative, and causative-passive forms;
-these broader grammar forms extend beyond N5. **Japanese** answers accept kanji
-or hiragana and support IME composition; **Romaji** accepts standard spellings
-and long-vowel macrons. Unsupported combinations are disabled.
-Select **Tense** in Leaderboard or Analysis to view its records. Match the practice
-filters to compare like-for-like scores. Tense records remain separate from
-regular TypeMaster records. References: [Irodori conjugation guidance](https://www.irodori.jpf.go.jp/assets/data/Grammar_all.pdf),
-[Tae Kim: desire/volition](https://guidetojapanese.org/learn/complete/desire_volition),
-and [causative/passive](https://guidetojapanese.org/learn/complete/causative_passive).
-
-Custom quizzes are available under **Custom → C5**: **C5-1 Shapes**,
-**C5-2 Smalltalk**, **C5-3 Temporal**, **C5-4 Time**, and **C5-5 Modifiers**, each with 30 entries. Use the arrow beside C5 to choose a
-concept. Reading modes, glossary, Focus, and all game types work with these sets.
-
-The same menu includes four levels from [Words by Level](assets/Words%20by%20Level.txt).
-All 115 entries are included. The prologue and powers stay with their scenes.
-
-| Level | Scene | Entries |
-| --- | --- | ---: |
-| C5-L1 | Bedroom | 36 |
-| C5-L2 | Kitchen | 25 |
-| C5-L3 | Living Room | 25 |
-| C5-L4 | Tree | 29 |
-
-The default mode accepts the romaji from the file. Search the glossary by
-Japanese spelling, kana reading, romaji, or English meaning.
-
-Temporal covers relative location, distance, directions, and spatial areas with
-kanji and phrases such as ここ, そこ, あそこ, どこ, この辺, 近い, and 遠い.
-Time covers parts of the day, relative dates, weeks/months/years, and timing words,
-including 今日, 昨日, 明日, 今朝, 来週, 今年, いつ, まだ, and すぐ.
-Modifiers covers hiragana connectors and clause expressions such as なら, から,
-だから, ので, けど, のに, たら, ながら, and だけ. Short glossary notes explain
-context-sensitive forms, including しか with a negative predicate. Grammar
-references: [Japan Foundation Irodori](https://www.irodori.jpf.go.jp/assets/data/Grammar_all.pdf)
-and [NINJAL connector explanations](https://kotoba.ninjal.ac.jp/qa/yokuaru/qa-63/).
-Choose **English Translate** to type English meanings, or **Japanese Input** to
-type complete Japanese words and phrases, including with a Japanese IME.
-Hiragana-only Custom prompts (such as そこ and どこ) accept only their English
-meanings in every mode except Japanese Input. This also applies in Focus and
-the other game types; kanji and mixed-script prompts retain their reading rules.
-Unsupported reading modes are greyed out with a reason. Joyo/onyomi/kunyomi-only
-modes are unavailable for sets containing whole-word or kana phrases. Stop an
-active or paused round before changing reading mode.
-The vocabulary glossary includes English meanings, and English vocabulary prompts
-remain clickable to add them to Focus.
-C4–C1 are shown as empty levels, matching the regular app.
+An offline Mandarin typing trainer for Chrome and Edge. It installs separately from Tensai Typemaster Light and has its own saved progress.
 
 ## Install
 
-1. Use Chrome or Edge version 120 or later and open `chrome://extensions` or `edge://extensions`.
-2. Enable Developer mode, choose **Load unpacked**, and select this app's **dist** folder.
+1. Open `chrome://extensions` or `edge://extensions` in version 120 or later.
+2. Enable **Developer mode** and click **Load unpacked**.
+3. Select the **dist** folder in this project. If you received **Tensai Typemaster Mandarin ver.zip**, extract it and select the folder containing `manifest.json`.
+4. Open the toolbar popup for a timed drill, or click **Full App** for all practice modes. The popup uses your Focus words when available and otherwise draws from HSK 1.
 
-The toolbar popup includes the mini trainer and the Full App button.
-`Tensai Typemaster Light.zip` contains only the installable app; extract it and
-load the extracted folder. No Node.js, dependency installation or network access
-is needed to use the packaged extension.
+## Practice
 
-Light has its own extension identity and saved progress, so it can coexist with
-the original app. Use the original Save Manager/leaderboard export and Light's
-import to transfer existing progress. Installing Light does not migrate it automatically.
+- **Pinyin** has Initials, Finals and Tones. Type the displayed initial or final. In Tones, type the syllable with its tone number. For example, type `ma3` for mǎ and `ma5` for neutral ma.
+- **HSK** lists the levels in order. The arrow next to each level opens its 100-word practice sets. The glossary follows syllabus order. Games shuffle the selected set.
+- Under **HSK Mode**, select **Pinyin** or **English Translation**. For 你好, enter `nǐ hǎo` or `nihao` in Pinyin, or `hello` in English Translation. Pinyin vocabulary answers ignore tone marks, spaces, apostrophes and capitalization. Enter ü with `ü`, `v` or `u:`. The Tones drill checks tone numbers separately. When a word has several meanings, any listed English meaning works. Many verbs also accept the form without “to”.
+- In **Endless** or **TypeMaster**, choose **English Hint (Pinyin Input)** and enable **Show hints** for English clues while typing pinyin.
+- **Custom** has 265 cards in five themed sets and four scenes under C5. Select the C5 arrow to choose a set.
+- **Tense** practices Mandarin verb phrases using 30 verbs, six forms and positive or negative polarity. For the completed form of 吃, type `chile` for 吃了 or `ate` in English. Tense uses the TypeMaster queue, Rapidfire and Burst, and records results separately.
+- **Glossary** searches all HSK and Custom sets by hanzi, pinyin or English. Click a prompt to toggle Focus or hold it for Bottleneck. The information button opens the MDBG Chinese dictionary, an optional online lookup.
+- **Settings → Language** switches between Mandarin practice and English copy practice. Keep Mandarin selected to translate Chinese prompts into English using the reading menu.
 
-## What was reduced
+Quiz, Endless, TypeMaster, Multiple Choice, timers, scoring, pause and resume, leaderboards, analysis, notes, Focus clipboard tools and Save Manager are included. Use this edition's own exports for backups.
 
-- No bundled media, native mobile runtime, unused analyzers or unused data files.
-- A 1.4 KB SVG logo, with small PNG copies for Chrome's extension icons.
-- Browser SVG elements replace React Native SVG, preserving working charts and controls.
-- A small browser storage adapter replaces the native storage package while preserving
-  its key/value format and the original durable database and recovery logic.
-- Only three runtime packages: React, React DOM and React Native Web. React Native Web
-  retains the existing styling and interaction behavior.
-- No copied node_modules, repository history, caches, mobile project or source maps.
+## Vocabulary
 
-## Rebuild and verify
+The [HSK syllabus](https://www.chinesetest.cn/HSK) has one shared vocabulary list for levels 7–9. Each set below contains new syllabus entries at that level.
 
-Requires Node.js 20+. Run `npm run build`, `npm test`, then `npm run package`, or
-double-click `Build Light.cmd` to build and package on Windows.
+| Level | Entries | Sets |
+| --- | ---: | ---: |
+| HSK 1 | 300 | 3 |
+| HSK 2 | 200 | 2 |
+| HSK 3 | 500 | 5 |
+| HSK 4 | 1,000 | 10 |
+| HSK 5 | 1,600 | 16 |
+| HSK 6 | 1,800 | 18 |
+| HSK 7–9 | 5,600 | 56 |
+| **Total** | **11,000** | **110** |
 
-When beside the original `TensaiTypemaster` source, these commands reuse its
-installed build tools without copying dependencies. For a standalone development
-copy, run `npm ci` first. Development dependencies are never included in the ZIP.
+HSK 3.0 word data comes from [hsk3-vocabulary by Yujay](https://hanzidrill.com/open-data), version 2026.11.7, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The word list is based on the November 2025 examination syllabus. This edition selects simplified characters, pinyin, English meanings and levels, cleans glosses, groups the words for practice and adds answer aliases. The packaged extension includes [vocabulary credits](assets/Vocabulary%20credits.txt).
 
-The original shared styles and HTML CSS are retained. All vocabulary and translations
-are local; there are no remote fonts, images, CDNs or runtime downloads.
+## Development
 
-For the optional headless integration check, install Playwright separately, set
-`TENSAI_PLAYWRIGHT_PATH` to that installed `playwright` module directory, and run
-`node scripts/smoke.cjs`. It uses installed Chrome in headless mode and checks
-start/pause/resume/stop for all game types, both TypeMaster variants, glossary,
-leaderboard, analysis, language persistence, Save Manager and popup loading.
-It also checks Custom concepts, reading modes, glossary, Focus, and game controls.
-Tense checks include both queue variants, correct-form matching, Japanese IME,
-saved records, analysis separation, and timer expiry.
-Set `TENSAI_CHROME_PATH` if Chrome is not installed in its standard location.
+Use Node.js 20 or later. Run `npm ci` in a standalone checkout. The build can also reuse the tools installed in a sibling TensaiTypemaster project.
+
+- `npm run build` rebuilds the unpacked extension.
+- `npm test` checks the vocabulary, answer rules, verb drills, controls, saves, timers and leaderboards.
+- `npm run package` produces the installable ZIP on Windows. Double-click **Build Mandarin.cmd** to build and package in one step.
+- `node scripts/smoke.cjs` runs browser tests with Chrome and Playwright. Install Playwright separately or point `TENSAI_PLAYWRIGHT_PATH` at its module directory. Set `TENSAI_CHROME_PATH` to override the Chrome executable.
+
+The local word list is checked in. To regenerate it, run `python scripts/import_hsk.py` with Python 3. The importer downloads a pinned CSV and verifies its hash, entry numbers and level counts. Normal builds and practice use the bundled data.

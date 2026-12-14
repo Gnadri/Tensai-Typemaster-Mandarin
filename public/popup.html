@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tensai Typemaster Light</title>
+  <title>Tensai Typemaster Mandarin ver.</title>
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <style>
     :root {
@@ -58,8 +58,8 @@
 
     h1 {
       margin: 0;
-      font-size: 38px;
-      line-height: 1.1;
+      font-size: 20px;
+      line-height: 1.25;
       font-weight: 800;
     }
 
@@ -245,7 +245,7 @@
       align-items: stretch;
     }
 
-    .kanji-cell {
+    .hanzi-cell {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -263,7 +263,7 @@
       outline: none;
       background: #0f1d34;
       color: var(--text);
-      font-size: 20px;
+      font-size: 17px;
       font-weight: 700;
       min-height: 52px;
       padding: 0 14px;
@@ -296,8 +296,8 @@
   <section class="card">
     <div class="topbar">
       <div>
-        <div class="label">Focus Trainer</div>
-        <h1>Tensai Typemaster Light</h1>
+        <div class="label" id="mini-source">Focus Trainer</div>
+        <h1>Tensai Typemaster Mandarin ver.</h1>
       </div>
       <button id="open-quiz" class="full-app" type="button">Full App</button>
     </div>
@@ -305,10 +305,8 @@
     <div class="controls">
       <div class="row">
         <select id="mini-reading-mode" class="select">
-          <option value="on_kun">On/Kun (Default)</option>
-          <option value="onyomi_only">Onyomi only</option>
-          <option value="kunyomi_only">Kunyomi only</option>
-          <option value="en_on_kun">English translate</option>
+          <option value="pinyin">Pinyin</option>
+          <option value="english">English Translation</option>
         </select>
         <div class="pill">
           <button id="minus-minute" type="button">-</button>
@@ -339,12 +337,12 @@
     <div id="mini-live">
       <div class="mini">
       <div class="mini-head">
-        <span id="mini-label" class="mini-head-left">Kanji</span>
+        <span id="mini-label" class="mini-head-left">Hanzi</span>
         <button id="mini-hint-toggle" class="mini-hint-toggle" type="button">Hint: On</button>
       </div>
       <div class="mini-row">
-        <div id="mini-kanji" class="kanji-cell">-</div>
-        <input id="mini-answer" class="answer-input" type="text" placeholder="Type reading..." />
+        <div id="mini-hanzi" class="hanzi-cell">-</div>
+        <input id="mini-answer" class="answer-input" type="text" placeholder="Type pinyin..." />
       </div>
       </div>
       <div id="mini-status" class="status"></div>

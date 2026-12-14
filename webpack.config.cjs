@@ -6,6 +6,13 @@ const HtmlWebpackPlugin = require(resolveTool('html-webpack-plugin'));
 module.exports = {
   mode: 'production',
   devtool: false,
+  optimization: {
+    splitChunks: {
+      cacheGroups: {
+        mandarin: { test: /[\\/]data[\\/](mandarin\.ts|hsk\.txt)$/, name: 'mandarin', chunks: 'all', enforce: true },
+      },
+    },
+  },
   entry: { quiz: './index.web.js', popup: './popup.js' },
   output: { path: path.join(root, 'dist'), publicPath: '', filename: '[name].bundle.js', clean: true },
   resolve: {
@@ -38,9 +45,9 @@ module.exports = {
     })),
     {
       apply(compiler) {
-        compiler.hooks.thisCompilation.tap('LightManifest', compilation => {
+        compiler.hooks.thisCompilation.tap('MandarinManifest', compilation => {
           compilation.hooks.processAssets.tap({
-            name: 'LightManifest', stage: compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL,
+            name: 'MandarinManifest', stage: compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL,
           }, () => {
             compilation.emitAsset('manifest.json', new compiler.webpack.sources.RawSource(
               fs.readFileSync(path.join(root, 'manifest.json')),

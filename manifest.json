@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "minimum_chrome_version": "120",
-  "name": "Tensai Typemaster Light",
+  "name": "Tensai Typemaster Mandarin ver.",
   "version": "1.0.0",
-  "description": "Offline text and translations with Quiz, Endless, TypeMaster, Choice, Focus and saved progress.",
+  "description": "Practice pinyin and all HSK levels offline with Quiz, Endless, TypeMaster, Tense, Choice and saved Focus lists.",
   "permissions": ["storage"],
   "icons": {
     "16": "icon-16.png",
@@ -12,7 +12,7 @@
     "128": "icon-128.png"
   },
   "action": {
-    "default_title": "Tensai Typemaster Light",
+    "default_title": "Tensai Typemaster Mandarin ver.",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icon-16.png",

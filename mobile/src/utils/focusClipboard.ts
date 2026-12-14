@@ -1,11 +1,11 @@
-type FocusCharacter = { id?: string; kana?: string };
+type FocusCharacter = { id?: string; prompt?: string };
 
 export const MAX_FOCUS_CLIPBOARD_LENGTH = 50_000;
 
 const normalizeCharacter = (value: string) => value.trim().normalize('NFC');
 
 export const getFocusCharacters = (items: readonly FocusCharacter[]) =>
-  [...new Set(items.map(item => typeof item?.kana === 'string' ? normalizeCharacter(item.kana) : '').filter(Boolean))];
+  [...new Set(items.map(item => typeof item?.prompt === 'string' ? normalizeCharacter(item.prompt) : '').filter(Boolean))];
 
 /** Keep the existing desktop Copy Focus format: one unique prompt per line. */
 export const formatFocusClipboard = (items: readonly FocusCharacter[]) => getFocusCharacters(items).join('\n');
@@ -27,7 +27,7 @@ export function parseFocusClipboard<T extends FocusCharacter>(
   for (const mode of catalog) {
     if (mode.value === 'focus' || mode.value === 'bottleneck') continue;
     for (const item of mode.dataset) {
-      const character = normalizeCharacter(item.kana || '');
+      const character = normalizeCharacter(item.prompt || '');
       if (character && !lookup.has(character)) {
         lookup.set(character, {
           key: `${mode.value}:${item.id || character}`,
@@ -57,7 +57,7 @@ export function parseFocusClipboard<T extends FocusCharacter>(
     throw new Error(`Unrecognized Focus characters: ${preview}. Use characters from the app's lessons. Nothing was imported.`);
   }
 
-  const seen = new Set(existingItems.map(item => normalizeCharacter(item.kana || '')).filter(Boolean));
+  const seen = new Set(existingItems.map(item => normalizeCharacter(item.prompt || '')).filter(Boolean));
   const entries: Array<{ key: string; sourceMode: string; item: T }> = [];
   let duplicateCount = 0;
   for (const character of characters) {

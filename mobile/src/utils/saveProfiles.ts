@@ -66,7 +66,7 @@ export const normalizeFocusItemsPayload = (
       const sourceMode = `${entry.sourceMode}`;
       const rawItem = entry.item && typeof entry.item === 'object' ? entry.item : {};
       return {
-        key: entry.key ? `${entry.key}` : `${sourceMode}:${rawItem.id || rawItem.kana || createSaveProfileId()}`,
+        key: entry.key ? `${entry.key}` : `${sourceMode}:${rawItem.id || rawItem.prompt || createSaveProfileId()}`,
         sourceMode,
         item: {
           ...normalizeStoredFocusItem(rawItem, sourceMode),

@@ -106,7 +106,7 @@ export function PasteFocusButton({ disabled, onImport }: PasteFocusButtonProps) 
               editable={!busy}
               value={text}
               onChangeText={value => { clipboardRead.current += 1; setText(value); setError(''); setMessage(''); }}
-              placeholder="Paste kana or kanji here"
+              placeholder="Paste pinyin drills or Chinese words here"
               placeholderTextColor="#64748b"
               style={s.input}
             />

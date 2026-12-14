@@ -1,9 +1,9 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { CUSTOM_LEVELS } from '../data/custom_kanji';
 import { styles } from '../styles/appStyles';
 
 type Props = {
+  levels: { label: string; concepts: { value: string; tabLabel: string }[] }[];
   quizMode: string;
   openLevel: string | null;
   disabled: boolean;
@@ -11,10 +11,11 @@ type Props = {
   onSelect: (mode: string) => void;
 };
 
-export function CustomLevelTabs({ quizMode, openLevel, disabled, onToggle, onSelect }: Props) {
+export function LevelTabs({ levels, quizMode, openLevel, disabled, onToggle, onSelect }: Props) {
   return (
-    <View style={styles.quizSubNavTabs}>
-      {CUSTOM_LEVELS.map(level => {
+    <View style={[styles.quizSubNavTabs, { flexWrap: "wrap" }]}>
+      {levels.map(level => {
+        const isHsk = level.label.startsWith("HSK ");
         const selected = level.concepts.some(concept => concept.value === quizMode);
         const activeConcept = level.concepts.find(concept => concept.value === quizMode) || level.concepts[0];
         const open = openLevel === level.label;
@@ -33,7 +34,7 @@ export function CustomLevelTabs({ quizMode, openLevel, disabled, onToggle, onSel
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${level.label} concepts`}
+              accessibilityLabel={`${level.label} ${isHsk ? 'sets' : 'concepts'}`}
               accessibilityState={{ expanded: open, disabled }}
               disabled={disabled}
               style={[styles.quizSubNavTab, styles.quizSplitTabToggle, selected && styles.quizSplitTabToggleActive]}
@@ -44,7 +45,7 @@ export function CustomLevelTabs({ quizMode, openLevel, disabled, onToggle, onSel
               </Text>
             </Pressable>
             {open ? (
-              <View style={[styles.quizSplitTabMenu, { minWidth: 170, left: 0, right: 'auto' }]}>
+              <View style={[styles.quizSplitTabMenu, { minWidth: 190, maxHeight: 300, overflow: 'scroll', ...(isHsk ? { right: 0 } : { left: 0, right: 'auto' }) }]}>
                 {level.concepts.length ? level.concepts.map(concept => (
                   <Pressable
                     key={concept.value}

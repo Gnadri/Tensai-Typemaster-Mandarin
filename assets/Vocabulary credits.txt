@@ -1,0 +1,7 @@
+HSK 3.0 word data: hsk3-vocabulary by Yujay (hanzidrill.com/open-data), CC BY 4.0.
+Data version 2026.11.7. https://github.com/itsyujay/hsk3-vocabulary
+License https://creativecommons.org/licenses/by/4.0/
+Word list from the Center for Language Education and Cooperation, 中文水平考试 HSK 考试大纲 (November 2025).
+Mandarin ver. keeps simplified characters, levels, pinyin and English glosses,
+splits the list into 100-entry practice sets, and adds typing aliases.
+HSK is a trademark of CLEC. This is an independent study tool.

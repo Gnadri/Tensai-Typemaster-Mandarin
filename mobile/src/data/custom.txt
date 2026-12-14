@@ -1,0 +1,282 @@
+Shapes
+圆形 yuánxíng circle;round shape
+圆 yuán round;circle
+角 jiǎo angle;corner
+方向 fāngxiàng direction
+形状 xíngzhuàng shape;form
+模型 móxíng model
+线 xiàn line
+点 diǎn point;dot
+边 biān side;edge
+表面 biǎomiàn surface
+直线 zhíxiàn straight line
+曲线 qūxiàn curve;curved line
+平 píng flat;level
+立体 lìtǐ three-dimensional;solid
+物体 wùtǐ object;body
+球体 qiútǐ sphere
+球 qiú ball
+环 huán ring
+弧 hú arc
+弓 gōng bow
+凸 tū convex
+凹 āo concave
+正方形 zhèngfāngxíng square
+长 cháng long
+短 duǎn short
+厚 hòu thick
+薄 báo thin
+宽度 kuāndù width
+粗 cū thick;coarse
+细 xì thin;fine
+
+Smalltalk
+我 wǒ I;me
+名字 míngzi name
+以前 yǐqián before;formerly
+人 rén person;people
+朋友 péngyou friend
+什么 shénme what
+日子 rìzi day;days
+现在 xiànzài now
+天空 tiānkōng sky
+精神 jīngshén spirit;energy
+来自 láizì come from;be from
+喜欢 xǐhuan like;enjoy
+见面 jiànmiàn meet
+聊天 liáotiān chat;talk
+听 tīng listen;hear
+说 shuō say;speak
+看 kàn see;look;watch
+去 qù go
+来 lái come
+回去 huíqù return;go back
+吃 chī eat
+喝 hē drink
+水 shuǐ water
+学习 xuéxí learn;study
+生活 shēnghuó life;live
+前面 qiánmiàn ahead;in front
+年 nián year
+早上 zǎoshang morning
+晚上 wǎnshang evening;night
+时间 shíjiān time
+
+Temporal
+这里 zhèlǐ here
+那里 nàlǐ there
+那边 nàbian over there
+哪里 nǎlǐ where
+这边 zhèbian this way;this side
+那一边 nàyìbiān that way;that side
+对面 duìmiàn opposite;across
+哪边 nǎbian which way;which side
+这附近 zhèfùjìn around here
+那附近 nàfùjìn around there
+周围 zhōuwéi around;surroundings
+哪一带 nǎyídài around where;which area
+近 jìn near;close
+远 yuǎn far
+旁边 pángbiān next to;beside
+远处 yuǎnchù in the distance
+上面 shàngmian above;on top
+下面 xiàmian below;under
+左边 zuǒbian left
+右边 yòubian right
+前面 qiánmian in front;ahead
+后面 hòumian behind
+里面 lǐmian inside
+外面 wàimian outside
+内部 nèibù interior;inside
+东 dōng east
+西 xī west
+南 nán south
+北 běi north
+之间 zhījiān between
+
+Time
+现在 xiànzài now
+时间 shíjiān time
+早上 zǎoshang morning
+白天 báitiān daytime
+夜里 yèli at night;night
+天 tiān day
+今天 jīntiān today
+昨天 zuótiān yesterday
+明天 míngtiān tomorrow
+前天 qiántiān the day before yesterday
+后天 hòutiān the day after tomorrow
+今天早上 jīntiānzǎoshang this morning
+今天傍晚 jīntiānbàngwǎn this evening
+今晚 jīnwǎn tonight
+每天 měitiān every day;daily
+每天早上 měitiānzǎoshang every morning
+每晚 měiwǎn every night
+这周 zhèzhōu this week
+上周 shàngzhōu last week
+下周 xiàzhōu next week
+这个月 zhègeyuè this month
+上个月 shànggeyuè last month
+下个月 xiàgeyuè next month
+今年 jīnnián this year
+去年 qùnián last year
+明年 míngnián next year
+什么时候 shénmeshíhou when
+已经 yǐjīng already
+还 hái still;also
+马上 mǎshàng soon;right away
+
+Modifiers
+如果 rúguǒ if
+因为 yīnwèi because
+所以 suǒyǐ so;therefore
+由于 yóuyú because of;due to
+因此 yīncǐ therefore
+但是 dànshì but;however
+可是 kěshì but;however
+不过 búguò but;however
+却 què yet;but
+然而 ránér however
+虽然 suīrán although;even though
+尽管如此 jǐnguǎnrúcǐ even so;nevertheless
+和 hé and;with
+然后 ránhòu then;after that
+于是 yúshì so;thereupon
+而且 érqiě besides;moreover
+也 yě also;too
+或者 huòzhě or
+还是 háishi or;still
+要是 yàoshi if
+假如 jiǎrú if;supposing
+只要 zhǐyào as long as
+即使 jíshǐ even if
+同时 tóngshí meanwhile;at the same time
+直到 zhídào until
+比 bǐ than;compare
+只 zhǐ only;just
+仅仅 jǐnjǐn only;merely
+比如 bǐrú for example
+也就是说 yějiùshìshuō in other words
+
+Bedroom
+起床 qǐchuáng get up;wake up
+看见 kànjiàn see
+移动 yídòng move
+猫 māo cat
+床 chuáng bed
+灯 dēng light;lamp
+抽屉 chōuti drawer
+熊 xióng bear
+书桌 shūzhuō desk
+椅子 yǐzi chair
+钟 zhōng clock
+铅笔 qiānbǐ pencil
+地球仪 dìqiúyí globe
+窗户 chuānghu window
+花 huā flower
+图画 túhuà picture
+球 qiú ball
+鼓 gǔ drum
+积木 jīmù blocks;building blocks
+架子 jiàzi shelf;rack
+书 shū book
+机器人 jīqìrén robot
+宇宙飞船 yǔzhòufēichuán spaceship
+蒸汽火车 zhēngqìhuǒchē steam train
+盒子 hézi box
+门 mén door
+星星 xīngxing star
+娃娃 wáwa doll
+地板 dìbǎn floor
+地毯 dìtǎn rug;carpet
+墙 qiáng wall
+屋顶 wūdǐng roof
+油画 yóuhuà painting;oil painting
+电车 diànchē electric train;tram
+跳 tiào jump
+跑 pǎo run
+
+Kitchen
+餐椅 cānyǐ dining chair
+餐桌 cānzhuō dining table
+米饭 mǐfàn rice;cooked rice
+筷子 kuàizi chopsticks
+味噌汤 wèicēngtāng miso soup
+烤鱼 kǎoyú grilled fish
+牛奶 niúnǎi milk
+草莓 cǎoméi strawberry
+冰箱 bīngxiāng refrigerator;fridge
+炉子 lúzi stove
+锅 guō pot
+平底锅 píngdǐguō frying pan
+厨房台面 chúfángtáimiàn kitchen counter
+水槽 shuǐcáo sink
+肥皂 féizào soap
+电饭锅 diànfànguō rice cooker
+脚凳 jiǎodèng step stool;footstool
+餐车 cānchē kitchen cart;serving cart
+面包 miànbāo bread
+烤面包机 kǎomiànbāojī toaster
+水壶 shuǐhú kettle
+篮子 lánzi basket
+面粉 miànfěn flour
+饼干罐 bǐnggānguàn cookie jar
+蜂蜜 fēngmì honey
+
+Living Room
+沙发 shāfā sofa;couch
+靠垫 kàodiàn cushion
+扶手椅 fúshǒuyǐ armchair
+落地灯 luòdìdēng floor lamp
+电话 diànhuà telephone;phone
+边桌 biānzhuō side table
+壁炉 bìlú fireplace
+座钟 zuòzhōng mantel clock
+花瓶 huāpíng vase
+黑胶唱片 hēijiāochàngpiàn vinyl record
+收音机 shōuyīnjī radio
+电视 diànshì television;TV
+榻榻米 tàtàmǐ tatami
+纸拉门 zhǐlāmén sliding paper door;shoji
+挂轴 guàzhóu hanging scroll
+盆景 pénjǐng bonsai
+暖桌 nuǎnzhuō heated table;kotatsu
+茶壶 cháhú teapot
+茶杯 chábēi teacup
+橘子 júzi mandarin;tangerine
+坐垫 zuòdiàn floor cushion;seat cushion
+折扇 zhéshàn folding fan
+纸灯笼 zhǐdēnglong paper lantern
+达摩娃娃 dámówáwa daruma;daruma doll
+照片 zhàopiàn photograph;photo
+
+Tree
+树枝 shùzhī branch
+树干 shùgàn trunk;tree trunk
+瓢虫 piáochóng ladybug;ladybird
+橡子 xiàngzi acorn
+毛毛虫 máomaochóng caterpillar
+树叶 shùyè leaf
+松鼠 sōngshǔ squirrel
+樱花 yīnghuā cherry blossom
+蜜蜂 mìfēng honeybee;bee
+蝴蝶 húdié butterfly
+蘑菇 mógu mushroom
+啄木鸟 zhuómùniǎo woodpecker
+鸟窝 niǎowō nest
+蛋 dàn egg
+麻雀 máquè sparrow
+蜘蛛网 zhīzhūwǎng spider web
+蜘蛛 zhīzhū spider
+独角仙 dújiǎoxiān rhinoceros beetle
+苹果 píngguǒ apple
+蝉 chán cicada
+蜂巢 fēngcháo beehive;hive
+蝾螈 róngyuán salamander
+螳螂 tángláng praying mantis;mantis
+蜻蜓 qīngtíng dragonfly
+鸟屋 niǎowū birdhouse
+青蛙 qīngwā frog
+乌鸦 wūyā crow
+猫头鹰 māotóuyīng owl
+飞 fēi fly

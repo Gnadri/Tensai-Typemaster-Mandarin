@@ -2,7 +2,7 @@ import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { TextInput } from 'react-native';
 
 // React Native Web does not forward composition events on TextInput. Catch them
-// on a layout-neutral DOM wrapper so Japanese IME text is committed only once.
+// on a layout-neutral DOM wrapper so IME text is committed only once.
 export const AnswerInput = forwardRef<any, React.ComponentProps<typeof TextInput>>(function AnswerInput(props, ref) {
   const [draft, setDraft] = useState<string | null>(null);
   const composing = useRef(false);

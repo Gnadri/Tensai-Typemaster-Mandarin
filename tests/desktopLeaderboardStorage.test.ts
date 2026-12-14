@@ -3,8 +3,8 @@ import { getFocusSetKey, leaderboardEntryIdentity } from '../mobile/src/utils/le
 import { extractSaveProfilesFromImport, normalizeSaveProfilesPayload } from '../mobile/src/utils/saveProfiles';
 
 const legacyKey = (suffix: string) => `tensai-note.${suffix}`;
-const run = (id: string, mode = 'hiragana') => ({ id, mode, date: 100, timeMs: 1000, score: 1, total: 1, finishReason: 'complete' });
-const focusItem = (key: string) => ({ key, sourceMode: 'hiragana', item: { id: key, kana: key, answers: [key] } });
+const run = (id: string, mode = 'pinyin_initials') => ({ id, mode, date: 100, timeMs: 1000, score: 1, total: 1, finishReason: 'complete' });
+const focusItem = (key: string) => ({ key, sourceMode: 'pinyin_initials', item: { id: key, prompt: key, answers: [key] } });
 const setA = [focusItem('a')];
 const setB = [focusItem('b')];
 const keyA = getFocusSetKey(setA);

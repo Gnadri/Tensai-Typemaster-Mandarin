@@ -1,7 +1,7 @@
 import React, { useId, useRef, useState } from 'react';
 import { getFocusCharacters } from '../utils/focusClipboard';
 
-type SavedEntry = { item: { kana?: string } };
+type SavedEntry = { item: { prompt?: string } };
 type FocusFile = {
   id: string;
   name: string;
@@ -64,13 +64,13 @@ function FileName({ file, onRename }: { file: FocusFile; onRename: FocusFileList
   );
 }
 
-function FileKanji({ file }: { file: FocusFile }) {
+function FileWords({ file }: { file: FocusFile }) {
   const characters = getFocusCharacters([...(file.focusItems || []), ...(file.bottleneckItems || [])].map(entry => entry?.item));
   return characters.length ? (
-    <ul className="focus-file-grid" aria-label={`Kanji in ${file.name}`} lang="ja">
+    <ul className="focus-file-grid" aria-label={`Words in ${file.name}`} lang="zh-Hans">
       {characters.map(character => <li key={character}>{character}</li>)}
     </ul>
-  ) : <p className="focus-file-empty">No kanji saved in this file.</p>;
+  ) : <p className="focus-file-empty">No words saved in this file.</p>;
 }
 
 type RowProps = Pick<FocusFileListProps, 'onRename' | 'onLoad' | 'onOverwrite' | 'onDelete' | 'formatDateTime'> & {
@@ -104,8 +104,8 @@ function FileRow({ file, loaded, onDragStart, moveUp, moveDown, onRename, onLoad
         </div>
         <div className="focus-file-actions">
           <button type="button" aria-expanded={expanded} aria-controls={previewId}
-            aria-label={`${expanded ? 'Hide' : 'Show'} kanji in ${file.name}`} onClick={() => setExpanded(!expanded)}>
-            <span aria-hidden="true">{expanded ? '▾' : '▸'}</span> Kanji
+            aria-label={`${expanded ? 'Hide' : 'Show'} words in ${file.name}`} onClick={() => setExpanded(!expanded)}>
+            <span aria-hidden="true">{expanded ? '▾' : '▸'}</span> Words
           </button>
           <button type="button" className={loaded ? undefined : 'focus-file-primary'}
             aria-label={`Load ${file.name}`} onClick={() => onLoad(file)}>Load</button>
@@ -114,7 +114,7 @@ function FileRow({ file, loaded, onDragStart, moveUp, moveDown, onRename, onLoad
             onClick={() => onDelete(file.id)}>Delete</button>
         </div>
       </div>
-      <div id={previewId} hidden={!expanded}>{expanded && <FileKanji file={file} />}</div>
+      <div id={previewId} hidden={!expanded}>{expanded && <FileWords file={file} />}</div>
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { buildSaveProfileStats } from '../mobile/src/utils/saveProfileStats';
 
-const focusItem = (id: string, sourceMode = 'jlpt_n3_2') => ({
+const focusItem = (id: string, sourceMode = 'hsk_3_2') => ({
   key: `${sourceMode}:${id}`, sourceMode, item: { id },
 });
 const run = (overrides = {}) => ({
@@ -12,7 +12,7 @@ test('summarizes the selected saved file without double-counting legacy notes', 
   const stats = buildSaveProfileStats([{
     createdAt: 50,
     updatedAt: 300,
-    focusItems: [focusItem('a'), focusItem('b', 'hiragana')],
+    focusItems: [focusItem('a'), focusItem('b', 'pinyin_initials')],
     bottleneckItems: [focusItem('a')],
     notes: 'hello',
     noteFolders: [{ notes: 'hello' }, { notes: 'world!' }],
@@ -27,8 +27,8 @@ test('summarizes the selected saved file without double-counting legacy notes', 
     completedRunCount: 1, timedRunCount: 1, stoppedRunCount: 0, lastPlayedAt: 200, lastSavedAt: 300,
   });
   expect(stats.sourceModes).toEqual([
-    { sourceMode: 'jlpt_n3_2', focusItemCount: 1, bottleneckItemCount: 1 },
-    { sourceMode: 'hiragana', focusItemCount: 1, bottleneckItemCount: 0 },
+    { sourceMode: 'hsk_3_2', focusItemCount: 1, bottleneckItemCount: 1 },
+    { sourceMode: 'pinyin_initials', focusItemCount: 1, bottleneckItemCount: 0 },
   ]);
 });
 
@@ -58,7 +58,7 @@ test('keeps distinct game settings and run outcomes without mixing scores or non
       run(), run({ timerMinutes: 10 }), run({ scoreType: 'study_points' }),
       run({ mode: 'choice:eng:focus', finishReason: 'time' }),
       run({ mode: 'typemaster:focus', typemasterQueueMode: 'burst', finishReason: 'stopped' }),
-      run({ mode: 'bottleneck' }), run({ mode: 'hiragana' }),
+      run({ mode: 'bottleneck' }), run({ mode: 'pinyin_initials' }),
     ],
     // Unrelated legacy leaderboard fields should never contribute to Focus stats.
     ...{ leaderboard: [run({ date: 1000 })], sessionLeaderboard: [run({ date: 2000 })] },

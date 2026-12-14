@@ -27,20 +27,20 @@ module.exports = async function checkFocusFiles(browser, base, errors) {
     await openFiles();
     await save('Empty');
     await button('Paste to import Focus').click();
-    await input('Focus items to import').fill('日\n月\n今日');
+    await input('Focus items to import').fill('日\n月\n今天');
     await button('Add to Focus').click();
     await page.getByText('Added 3 items to Focus.', { exact: true }).waitFor();
     await button('Close Focus import').click();
     await save('Review A');
     await save('Review B');
     await checkOrder(['Review B', 'Review A', 'Empty']);
-    await button('Show kanji in Empty').click();
-    await page.getByText('No kanji saved in this file.').waitFor();
-    await button('Show kanji in Review A').click();
-    const grid = page.getByRole('list', { name: 'Kanji in Review A' });
-    assert.deepEqual(await grid.getByRole('listitem').allTextContents(), ['日', '月', '今日']);
+    await button('Show words in Empty').click();
+    await page.getByText('No words saved in this file.').waitFor();
+    await button('Show words in Review A').click();
+    const grid = page.getByRole('list', { name: 'Words in Review A' });
+    assert.deepEqual(await grid.getByRole('listitem').allTextContents(), ['日', '月', '今天']);
     assert.equal(await grid.evaluate(el => getComputedStyle(el).display), 'grid');
-    await button('Hide kanji in Review A').click();
+    await button('Hide words in Review A').click();
     assert.equal(await grid.count(), 0);
     await button('Rename Review B').click();
     const editor = input('New name for Review B');
@@ -63,7 +63,7 @@ module.exports = async function checkFocusFiles(browser, base, errors) {
     await checkOrder(['Empty', 'Review A', 'Review C']);
     assert.match(await page.locator('.focus-file[data-loaded="true"]').innerText(), /Review C/);
     await page.setViewportSize({ width: 360, height: 740 });
-    await button('Show kanji in Review A').click();
+    await button('Show words in Review A').click();
     assert.ok(await grid.evaluate(el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth));
     console.log('PASS Focus files: drag, keyboard move, rename, filtered order, previews and reload');
   } finally {

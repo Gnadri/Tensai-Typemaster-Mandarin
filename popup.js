@@ -1,3 +1,5 @@
+import { HSK_LEVELS, acceptedAnswers, displayAnswers, normalizeAnswer } from './mobile/src/data/mandarin';
+
 const QUIZ_FOCUS_STORAGE_KEY = 'tensai-note.quiz-focus.v1';
 
 const STORAGE_KEY_CANDIDATES = [
@@ -6,27 +8,6 @@ const STORAGE_KEY_CANDIDATES = [
   `@AsyncStorage:${QUIZ_FOCUS_STORAGE_KEY}`,
   `@react-native-async-storage:${QUIZ_FOCUS_STORAGE_KEY}`,
 ];
-
-const JLPT_DATASET = [
-  { kana: '日', answers: ['nichi', 'jitsu', 'hi', 'bi'], meanings: ['day', 'sun'] },
-  { kana: '人', answers: ['jin', 'nin', 'hito'], meanings: ['person', 'human'] },
-  { kana: '年', answers: ['nen', 'toshi'], meanings: ['year'] },
-  { kana: '本', answers: ['hon', 'moto'], meanings: ['book'] },
-  { kana: '学', answers: ['gaku', 'manabu'], meanings: ['study', 'learn'] },
-  { kana: '生', answers: ['sei', 'shou', 'i', 'u', 'nama'], meanings: ['life', 'birth'] },
-  { kana: '時', answers: ['ji', 'toki'], meanings: ['time', 'hour'] },
-  { kana: '見', answers: ['ken', 'mi', 'miru'], meanings: ['see', 'look'] },
-  { kana: '行', answers: ['kou', 'gyou', 'i', 'yu', 'okona'], meanings: ['go'] },
-  { kana: '語', answers: ['go', 'kata', 'kataru'], meanings: ['language', 'word'] },
-  { kana: '読', answers: ['doku', 'toku', 'yomu'], meanings: ['read'] },
-  { kana: '書', answers: ['sho', 'kaku'], meanings: ['write'] },
-];
-
-const normalizeRomaji = (value) =>
-  `${value || ''}`
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z]/g, '');
 
 const shuffleQuiz = (items) => {
   const next = [...items];
@@ -59,9 +40,9 @@ function createCharacterQueue(items) {
 }
 
 const state = {
-  readingMode: 'on_kun',
+  readingMode: 'pinyin',
   focusItems: [],
-  jlptItems: JLPT_DATASET,
+  hskItems: HSK_LEVELS[0].concepts.flatMap(set => set.dataset),
   activeItems: [],
   current: null,
   timerMinutes: 1,
@@ -89,19 +70,7 @@ function parseFocusItems() {
       if (!Array.isArray(parsed)) continue;
       const items = parsed
         .map((entry) => entry?.item)
-        .filter((item) =>
-          item &&
-          item.kana &&
-          (Array.isArray(item.answers) || Array.isArray(item.onyomi) || Array.isArray(item.kunyomi)),
-        )
-        .map((item) => ({
-          kana: item.kana,
-          answers: Array.isArray(item.answers) ? item.answers.map(normalizeRomaji).filter(Boolean) : [],
-          onyomi: Array.isArray(item.onyomi) ? item.onyomi.map(normalizeRomaji).filter(Boolean) : [],
-          kunyomi: Array.isArray(item.kunyomi) ? item.kunyomi.map(normalizeRomaji).filter(Boolean) : [],
-          meanings: [],
-        }))
-        .filter((item) => item.answers.length > 0 || item.onyomi.length > 0 || item.kunyomi.length > 0);
+        .filter(item => item?.prompt && item.answers?.length);
       if (items.length > 0) return items;
     } catch (_err) {
       // Keep trying fallbacks.
@@ -111,7 +80,7 @@ function parseFocusItems() {
 }
 
 function updateActiveDataset() {
-  state.activeItems = state.focusItems.length > 0 ? state.focusItems : state.jlptItems;
+  state.activeItems = state.focusItems.length > 0 ? state.focusItems : state.hskItems;
 }
 
 function rebuildQueue() {
@@ -130,28 +99,6 @@ function setStatus(message, type = '') {
   if (!el) return;
   el.textContent = message;
   el.className = `status${type ? ` ${type}` : ''}`;
-}
-
-function getAcceptedAnswers(item) {
-  const all = (item.answers || []).map(normalizeRomaji).filter(Boolean);
-  const onyomi = (item.onyomi && item.onyomi.length ? item.onyomi : all.slice(0, 1))
-    .map(normalizeRomaji)
-    .filter(Boolean);
-  const kunyomi = (item.kunyomi && item.kunyomi.length ? item.kunyomi : all.slice(1))
-    .map(normalizeRomaji)
-    .filter(Boolean);
-  const grouped = [...new Set([...onyomi, ...kunyomi, ...all])];
-  if (state.readingMode === 'onyomi_only') {
-    return onyomi.length ? onyomi : grouped.slice(0, 1);
-  }
-  if (state.readingMode === 'kunyomi_only') {
-    return kunyomi.length ? kunyomi : grouped.slice(0, 1);
-  }
-  if (state.readingMode === 'en_on_kun') {
-    const meanings = (item.meanings || []).map(normalizeRomaji).filter(Boolean);
-    return meanings;
-  }
-  return grouped;
 }
 
 function pickNextItem() {
@@ -250,7 +197,7 @@ function render() {
   const mode = getEl('mini-reading-mode');
   const label = getEl('mini-label');
   const hintToggle = getEl('mini-hint-toggle');
-  const kanjiCell = getEl('mini-kanji');
+  const hanziCell = getEl('mini-hanzi');
   const input = getEl('mini-answer');
   const score = getEl('mini-score');
   const minuteValue = getEl('minute-value');
@@ -258,29 +205,34 @@ function render() {
   updateActiveDataset();
   renderComplete();
 
-  if (mode) mode.value = state.readingMode;
-  if (label) label.textContent = 'Kanji';
+  if (mode) {
+    mode.value = state.readingMode;
+    mode.disabled = state.running;
+  }
+  getEl('mini-source').textContent = state.focusItems.length ? 'Focus Trainer' : 'HSK 1 Trainer';
+  if (label) label.textContent = state.current?.meanings?.length ? 'Hanzi' : 'Pinyin';
   if (hintToggle) hintToggle.textContent = `Hint: ${state.showHints ? 'On' : 'Off'}`;
   if (score) score.textContent = `${state.score}`;
   if (minuteValue) minuteValue.textContent = `${state.timerMinutes}`;
   renderTimer();
 
   if (!state.current || state.completed) {
-    kanjiCell.textContent = '-';
+    hanziCell.textContent = '-';
     input.value = '';
     input.disabled = true;
     input.placeholder = state.completed ? 'Session complete' : 'Press Start';
     return;
   }
 
-  kanjiCell.textContent = state.current.kana;
+  hanziCell.textContent = state.current.prompt;
+  hanziCell.style.fontSize = state.current.prompt.length > 3 ? '50px' : '66px';
   input.disabled = !state.running;
   if (state.showHints) {
-    const hints = getAcceptedAnswers(state.current);
-    input.placeholder = hints.length
-      ? `Type: ${hints.join('/')}`
-      : (state.readingMode === 'en_on_kun' ? 'No meaning data for this item' : 'Type reading...');
+    const hints = displayAnswers(state.current, state.readingMode === 'english');
+    input.placeholder = 'Type ' + hints.join(' / ');
+    input.title = hints.join(' / ');
   } else {
+    input.title = '';
     input.placeholder = '';
   }
   if (state.running) input.focus();
@@ -288,10 +240,10 @@ function render() {
 
 function handleAnswerInput(value) {
   if (!state.running || !state.current) return;
-  const normalized = normalizeRomaji(value);
+  const normalized = normalizeAnswer(value);
   if (!normalized) return;
 
-  const accepted = getAcceptedAnswers(state.current);
+  const accepted = acceptedAnswers(state.current, state.readingMode === 'english');
   if (!accepted.includes(normalized)) return;
 
   state.score += 1;
